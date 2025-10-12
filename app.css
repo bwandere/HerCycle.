@@ -1,0 +1,451 @@
+/* General Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 
+body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  color: #111827;
+  background: #fff;
+}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+.section-title {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  text-align: center;
+  color: #1f2937;
+}
+.section-subtitle {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: #4b5563;
+}
+.btn-primary,
+.btn-secondary {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+}
+.btn-primary:hover {
+  background: #1d4ed8;
+  transform: scale(1.05);
+}
+.btn-secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+.btn-secondary:hover {
+  background: #d1d5db;
+  transform: scale(1.05);
+}
+
+/* Hero
+.hero {
+  background: url("https://source.unsplash.com/1600x600/?health,wellness")
+    no-repeat center/cover;
+  color: #fff;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  position: relative;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+}
+.hero-title {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  animation: fadeIn 2s ease forwards;
+}
+.hero-subtitle {
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+  animation: fadeIn 3s ease forwards;
+}
+.hero-btn {
+  animation: fadeIn 4s ease forwards;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Navbar */
+/* .navbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 3;
+}
+.nav-brand {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #fff;
+}
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+}
+.nav-links li a {
+  color: #f9fafb;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+.nav-links li a:hover {
+  color: #f87171;
+}  */ */
+
+/* Education Hub */
+.education {
+  padding: 4rem 1rem;
+  background: #f9fafb;
+}
+.search-bar {
+  display: block;
+  margin: 0 auto 2rem;
+  padding: 0.7rem;
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+.education-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.article-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+.article-card h3 {
+  color: #2563eb;
+  margin-bottom: 0.8rem;
+}
+.article-card p {
+  margin-bottom: 1rem;
+  color: #374151;
+}
+
+/* Tracker */
+.calendar-tracker {
+  padding: 3.5rem 1rem;
+  background: #fdecef;
+}
+.tracker-card {
+  background: #fff;
+  border-radius: 12px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+.tracker-form .row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.tracker-form .col {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.tracker-form label {
+  font-weight: 600;
+  color: #374151;
+}
+.tracker-form input[type="date"] {
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 1rem;
+}
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  align-items: center;
+}
+.btn-primary {
+  background: #ff87a6;
+  color: #1f2937;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(255, 135, 166, 0.12);
+}
+.btn-secondary {
+  background: #fff;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+}
+
+/* calendar output */
+.calendar-output {
+  margin-top: 1rem;
+}
+.months-wrap {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+/* month card */
+.month-card {
+  width: 320px;
+  background: #fff;
+  border-radius: 10px;
+  border: 2px solid #f3d5db;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.04);
+}
+.month-header {
+  background: #ffdbe6;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-weight: 700;
+  color: #4b1f27;
+}
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #fff;
+  padding: 0.5rem 0.5rem 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+  padding: 0.6rem;
+  background: #fff;
+}
+.day-cell {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #111827;
+  background: transparent;
+}
+.day-cell.outside {
+  color: #c7c7c7;
+  font-weight: 500;
+}
+.day-cell .day-num {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+/* highlights */
+.day-cell .day-num.period {
+  background: #ffb6c1; /* light pink */
+  color: #5b1120;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.03);
+}
+.day-cell .day-num.fertile {
+  background: #bfeee1; /* light teal */
+  color: #06393b;
+}
+.day-cell .day-num.ovulation {
+  background: transparent;
+  color: #064e3b;
+  border: 2px solid #0ea5a4;
+  box-shadow: 0 0 0 6px rgba(14, 165, 164, 0.06);
+}
+
+/* special selected / today */
+.day-cell.today .day-num {
+  outline: 2px dashed rgba(37, 99, 235, 0.14);
+}
+
+/* legend */
+.legend {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  color: #374151;
+}
+.legend-item {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 600;
+}
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.legend-dot.period {
+  background: #ffb6c1;
+  border: 1px solid #f6a3b4;
+}
+.legend-dot.fertile {
+  background: #bfeee1;
+  border: 1px solid #9fe0d3;
+}
+.legend-dot.ovulation {
+  background: transparent;
+  border: 2px solid #0ea5a4;
+}
+
+/* responsive */
+@media (max-width: 980px) {
+  .months-wrap {
+    flex-direction: column;
+    align-items: center;
+  }
+  .month-card {
+    width: 92%;
+  }
+}
+
+/* Community */
+.community {
+  padding: 4rem 1rem;
+  background: #f9fafb;
+  text-align: center;
+}
+.community-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.community-card {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+  text-align: left;
+}
+.community-card h3 {
+  margin-bottom: 0.8rem;
+  color: #2563eb;
+}
+.community-card p {
+  margin-bottom: 1rem;
+  color: #374151;
+}
+
+/* Donations */
+.donations {
+  padding: 4rem 1rem;
+  text-align: center;
+}
+.donation-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.donation-card {
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+.placeholder-note {
+  font-style: italic;
+  color: #6b7280;
+}
+
+/* Footer */
+.footer {
+  background: #111827;
+  color: #f9fafb;
+  padding: 3rem 1rem 1rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.footer h3 {
+  font-size: 1.5rem;
+  margin-bottom: 0.8rem;
+}
+.footer h4 {
+  margin-bottom: 0.8rem;
+  color: #e5e7eb;
+}
+.footer a {
+  color: #d1d5db;
+  text-decoration: none;
+}
+.footer a:hover {
+  color: #f87171;
+}
+.footer-bottom {
+  border-top: 1px solid #374151;
+  padding-top: 1rem;
+  text-align: center;
+  color: #9ca3af;
+}

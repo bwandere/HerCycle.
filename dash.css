@@ -1,0 +1,19 @@
+*{
+    margin: 0;
+    padding: 0;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+header{
+  padding: 10px 20px;
+  background-color: white;
+  display: flex;
+  flex-direction: row;
+
+}
+header a{
+color: black;
+}
+nav{
+  justify-content: space-between;
+}
