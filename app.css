@@ -3,9 +3,8 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  text-decoration: none;
 }
-
-/* 
 body {
   font-family: Arial, sans-serif;
   line-height: 1.6;
@@ -57,84 +56,102 @@ body {
   transform: scale(1.05);
 }
 
-/* Hero
-.hero {
-  background: url("https://source.unsplash.com/1600x600/?health,wellness")
-    no-repeat center/cover;
-  color: #fff;
-  height: 100vh;
+/* Hero*/
+header {
+  padding: 30px 20px;
+  background-color: white;
+}
+header a {
+  color: black;
+}
+.nav2 a {
+  margin: 0 20px;
+}
+nav {
+  justify-content: space-between;
   display: flex;
-  align-items: center;
-  text-align: center;
-  justify-content: center;
+}
+nav a {
+  font-size: 20px;
+}
+nav a:hover {
+  border-radius: 5px;
+  padding: 10px;
+  background-color: black;
+  color: white;
+  margin-bottom: 60px;
+}
+.buttons2 {
+  border-radius: 5px;
+  padding: 10px;
+  background-color: white;
+  color: black;
+  margin-bottom: 60px;
+  border: 1px solid rgb(173, 172, 172);
+}
+.buttons2:hover{
+  background-color: rgb(229, 105, 146);
+  color: black;
+}
+.hero {
   position: relative;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-}
-.hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 700px;
-}
-.hero-title {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
-  animation: fadeIn 2s ease forwards;
-}
-.hero-subtitle {
-  font-size: 1.2rem;
-  margin-bottom: 1.5rem;
-  animation: fadeIn 3s ease forwards;
-}
-.hero-btn {
-  animation: fadeIn 4s ease forwards;
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-/* Navbar */
-/* .navbar {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
+  background-color: rgb(243, 241, 241);
+  text-align: center;
+}
+.hero img {
+  width: 15%;
+}
+.hero h1 {
+  margin-top: -30px;
+  margin-bottom: 40px;
+  font-size: 40px;
+}
+.hero p {
+  font-size: 24px;
+  margin-bottom: 70px;
+}
+.button-group {
+  margin-top: 20px;
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+.buttons {
+  border-radius: 5px;
+  padding: 10px;
+  background-color: black;
+  color: white;
+  margin-bottom: 90px;
+}
+.buttons1 {
+  border-radius: 5px;
+  padding: 10px;
+  background-color: white;
+  color: black;
+  margin-bottom: 90px;
+}
+.buttons1:hover{
+  background-color: rgb(229, 105, 146);
+  color: black;
+}
+.hero2 {
+  margin-top: 50px;
   display: flex;
   justify-content: space-between;
+  padding: 0 40px;
   align-items: center;
-  padding: 1rem 2rem;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 3;
 }
-.nav-brand {
-  font-size: 1.5rem;
+.hero2 p {
+  font-size: 32px;
   font-weight: bold;
-  color: #fff;
+  text-align: center;
+  padding-left: 750px;
 }
-.nav-links {
-  list-style: none;
-  display: flex;
-  gap: 1.5rem;
+ion-icon {
+  font-size: 80px;
+  color: black;
 }
-.nav-links li a {
-  color: #f9fafb;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.3s ease;
-}
-.nav-links li a:hover {
-  color: #f87171;
-}  */ */
 
 /* Education Hub */
 .education {
