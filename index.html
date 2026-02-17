@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HerCycle</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <!-- Hero Section -->
+    <header>
+      <nav>
+        <div class="nav1">
+          <a href="#"><img src="/Images/logo3.png" alt="logo" /></a>
+        </div>
+        <div class="nav2">
+          <a href="#">Education</a>
+          <a href="#">Cycle Tracker</a>
+          <a href="#">Community</a>
+          <a href="#">Donations</a>
+          <a href="#">Contact</a>
+        </div>
+        <div class="nav3">
+          <a class="buttons2" href="#">Login</a>
+          <a class="buttons" href="#">Get Started</a>
+        </div>
+      </nav>
+    </header>
+    <section class="hero">
+      <img src="/Images/heartlogo.png" alt="heartlogo" />
+      <h1>Empowering Young Women, One Cycle at a Time</h1>
+      <p>Track your health, learn, and connect with a supportive community.</p>
+      <div class="button-group">
+        <a class="buttons" href="#">Get Started</a>
+        <a class="buttons1" href="#calendar-tracker">Start tracking</a>
+      </div>
+    </section>
+    <section class="hero2">
+      <p>Track, Learn and connect</p>
+      <a href="#"><ion-icon name="chatbox-ellipses"></ion-icon></a>
+    </section>
+    <!-- Education Hub -->
+    <section id="education" class="education">
+      <div class="container">
+        <h2 class="section-title">Education Hub</h2>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search articles..."
+          class="search-bar"
+        />
+
+        <div id="articlesContainer" class="education-grid">
+          <!-- Articles dynamically populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Cycle Tracker -->
+    <section id="calendar-tracker" class="tracker calendar-tracker">
+      <div class="container">
+        <h2 class="section-title">Cycle Tracker (Calendar View)</h2>
+        <p class="section-subtitle">
+          Enter your last period start and end dates to see a 3-month forecast.
+        </p>
+
+        <div class="tracker-card">
+          <form id="calendarTrackerForm" class="tracker-form">
+            <div class="row">
+              <div class="col">
+                <label for="ctStart">Period Start Date</label>
+                <input type="date" id="ctStart" required />
+              </div>
+              <div class="col">
+                <label for="ctEnd">Period End Date</label>
+                <input type="date" id="ctEnd" required />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Show Calendar</button>
+              <button type="button" id="ctReset" class="btn-secondary">
+                Reset
+              </button>
+            </div>
+          </form>
+
+          <div id="calendarOutput" class="calendar-output hidden">
+            <div id="monthsWrap" class="months-wrap"></div>
+            <div class="legend">
+              <span class="legend-item"
+                ><span class="legend-dot period"></span> Predicted period</span
+              >
+              <span class="legend-item"
+                ><span class="legend-dot fertile"></span> Fertile window</span
+              >
+              <span class="legend-item"
+                ><span class="legend-dot ovulation"></span> Ovulation day</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Section -->
+    <section id="forum" class="community">
+      <div class="container">
+        <h2 class="section-title">Join Our Community</h2>
+        <p class="section-subtitle">
+          Connect with others, share your experiences, and get support.
+        </p>
+
+        <div class="community-grid">
+          <div class="community-card">
+            <h3>🌸 Stories & Experiences</h3>
+            <p>
+              Read real stories from other young women navigating reproductive
+              health.
+            </p>
+            <a href="#stories" class="btn-secondary">Read Stories</a>
+          </div>
+
+          <div class="community-card">
+            <h3>💬 Forum Discussions</h3>
+            <div id="forumPosts"></div>
+            <a href="#forum-full" class="btn-secondary">Visit Forum</a>
+          </div>
+
+          <div class="community-card">
+            <h3>🤝 Peer Support</h3>
+            <p>Connect directly with peers who can relate to your journey.</p>
+            <a href="#support" class="btn-secondary">Find Support</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Donations -->
+    <section id="donations" class="donations">
+      <div class="container">
+        <h2 class="section-title">Support Our Mission</h2>
+        <p class="section-subtitle">
+          Your contribution helps us continue educating and empowering young
+          women.
+        </p>
+
+        <div class="donation-options">
+          <div class="donation-card">
+            <h3>💖 One-Time Donation</h3>
+            <p>Support with a one-time gift.</p>
+            <button class="btn-primary">Donate Now</button>
+          </div>
+
+          <div class="donation-card">
+            <h3>🌱 Monthly Donation</h3>
+            <p>Join our mission with a recurring monthly contribution.</p>
+            <button class="btn-primary">Subscribe</button>
+          </div>
+        </div>
+
+        <p class="placeholder-note">[M-Pesa integration placeholder]</p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div class="footer-about">
+          <h3>HerCycle</h3>
+          <p>
+            Empowering young women through education, cycle tracking, and
+            community support.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#education">Education Hub</a></li>
+            <li><a href="#tracker">Cycle Tracker</a></li>
+            <li><a href="#forum">Forum</a></li>
+            <li><a href="#donations">Donations</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-contact">
+          <h4>Contact</h4>
+          <p>Email: <a href="mailto:info@hercycle.org">info@hercycle.org</a></p>
+          <p>Phone: +254 700 123 456</p>
+          <p>Nairobi, Kenya</p>
+        </div>
+
+        <div class="footer-social">
+          <h4>Follow Us</h4>
+          <div class="social-icons">
+            <a href="#">📘</a>
+            <a href="#">🐦</a>
+            <a href="#">📸</a>
+            <a href="#">▶️</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2025 HerCycle. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+  <script
+    type="module"
+    src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+  ></script>
+  <script
+    nomodule
+    src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+  ></script>
+</html>
