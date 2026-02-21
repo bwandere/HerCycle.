@@ -5,12 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HerCycle Login|SignUp</title>
-  <link rel="stylesheet" href="/Public/auth.css">
+  <link rel="stylesheet" href="/public/auth.css">
 </head>
 <body>
   <section id="register-form" class="register" style="display: none;">
     <h1>Create an Account</h1>
-    <form action="/">
+    <form action="http://localhost:3000/auth/signup" method="POST">
+
+
       <label for="fullName">Full Name</label><br>
     <input type="text" name="fullName" id="fullName" required><br>
     <label for="email">Email Address</label><br>
@@ -19,15 +21,16 @@
     <input type="text" name="username" id="username" required><br>  
     <label for="password">Password</label><br>   
                 <input type="password" name="password" id="password" required><br>
-                <label for="password">Confirm Password</label><br> 
-                <input type="password" name="password" id="password" required><br>
+                <label for="confirmPassword">Confirm Password</label><br> 
+                <input type="password" name="confirmPassword" id="confirmPassword" required><br>
                 <button type="submit" name="register">Sign Up</button>  
     </form>
     <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
   </section>
   <section id="login-form" class="register">
     <h1>Login to Period Tracker</h1>
-    <form action="">
+    <form action="http://localhost:3000/auth/login" method="POST">
+
       <label for="identifier">Username or Email</label>
       <input type="text" name="identifier" id="identifier" required>
       <label for="password">Password</label>
@@ -37,6 +40,6 @@
     <p>Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
         </div>
   </section>
-  <script src="/Public/auth.js"></script>
+  <script src="/public/auth.js"></script>
 </body>
 </html>

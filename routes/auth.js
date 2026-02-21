@@ -1,39 +1,60 @@
 const express = require('express');
+const path = require('path');
 const router = express.Router();
-const bcrypt = require('bcrypt');
-const db = require('../db/db'); // your MySQL connection
 
-// Signup route
-router.post('/signup', async (req, res) => {
-    const { username, email, password, confirmPassword } = req.body;
+// Use absolute path to avoid module-not-found
+const db = require(path.join(__dirname, '/db.js'));
 
-    if (password !== confirmPassword) return res.send('Passwords do not match');
+// SIGNUP
+router.post('/signup', (req, res) => {
+  const { fullName, email, username, password, confirmPassword } = req.body;
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+  if (!fullName || !email || !username || !password || !confirmPassword) {
+    return res.send("All fields are required");
+  }
 
-    db.query(
-        'INSERT INTO users (username, email, password) VALUES (?, ?, ?)',
-        [username, email, hashedPassword],
-        (err, result) => {
-            if (err) return res.send('Error: ' + err.message);
-            res.send('Signup successful!');
-        }
-    );
+  // Check password match
+  if (password !== confirmPassword) {
+    return res.send("Passwords do not match");
+  }
+
+  const sql = `
+    INSERT INTO users (fullName, email, username, password, role)
+    VALUES (?, ?, ?, ?, 'user')
+  `;
+
+  db.query(sql, [fullName, email, username, password], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.send("Error creating account (maybe username/email exists)");
+    }
+    res.send("Account created successfully ✅");
+  });
 });
 
-// Login route
+// LOGIN
 router.post('/login', (req, res) => {
-    const { email, password } = req.body;
+  const { identifier, password } = req.body;
 
-    db.query('SELECT * FROM users WHERE email = ?', [email], async (err, results) => {
-        if (err) return res.send('Error: ' + err.message);
-        if (results.length === 0) return res.send('User not found');
+  if (!identifier || !password) return res.send("All fields are required");
 
-        const user = results[0];
-        const match = await bcrypt.compare(password, user.password);
-        if (match) res.send('Login successful!');
-        else res.send('Incorrect password');
-    });
+  const sql = `
+    SELECT * FROM users
+    WHERE (email = ? OR username = ?) AND password = ?
+  `;
+
+  db.query(sql, [identifier, identifier, password], (err, results) => {
+    if (err) return res.send("Database error");
+
+    if (results.length === 0) return res.send("Invalid credentials ❌");
+
+    const user = results[0];
+    if (user.role === 'admin') {
+      return res.send("Welcome Admin 👑");
+    } else {
+      return res.send("Welcome User 👤");
+    }
+  });
 });
 
 module.exports = router;

@@ -1,10 +1,32 @@
 const express = require('express');
-const app = express();
+const bodyParser = require('body-parser');
+const path = require('path');
 const authRoutes = require('./routes/auth');
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+const app = express();
 
-app.use('/auth', authRoutes);  // This makes /auth/signup and /auth/login work
+// Middleware
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json());
 
-app.listen(3000, () => console.log('Server running on http://localhost:3000'));
+// Serve static files (CSS, JS)
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Route to serve login/signup page
+app.get('/auth', (req, res) => {
+  res.sendFile(path.join(__dirname, 'views', 'auth.html'));
+});
+
+// API Routes for signup/login
+app.use('/auth', authRoutes);
+
+// Default route
+app.get('/', (req, res) => {
+  res.send("HerCycle Server Running 🚀");
+});
+
+// Start server
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
