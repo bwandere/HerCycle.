@@ -1,45 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HerCycle Login|SignUp</title>
-  <link rel="stylesheet" href="/public/auth.css">
+  <title>HerCycle – Login / Sign Up</title>
+  <link rel="stylesheet" href="/auth.css">
 </head>
 <body>
+
+  <!-- Signup Form -->
   <section id="register-form" class="register" style="display: none;">
     <h1>Create an Account</h1>
-    <form action="http://localhost:3000/auth/signup" method="POST">
-
-
+    
+    <form id="signupForm" action="/auth/signup" method="POST">
       <label for="fullName">Full Name</label><br>
-    <input type="text" name="fullName" id="fullName" required><br>
-    <label for="email">Email Address</label><br>
-                <input type="email" name="email" id="email" required><br>
-           <label for="username">Username</label><br>
-    <input type="text" name="username" id="username" required><br>  
-    <label for="password">Password</label><br>   
-                <input type="password" name="password" id="password" required><br>
-                <label for="confirmPassword">Confirm Password</label><br> 
-                <input type="password" name="confirmPassword" id="confirmPassword" required><br>
-                <button type="submit" name="register">Sign Up</button>  
+      <input type="text" name="fullName" id="fullName" required><br>
+
+      <label for="email">Email Address</label><br>
+      <input type="email" name="email" id="email" required><br>
+
+      <label for="username">Username</label><br>
+      <input type="text" name="username" id="username" required><br>
+
+      <label for="signup-password">Password</label><br>
+      <input type="password" name="password" id="signup-password" required><br>
+
+      <label for="signup-confirm">Confirm Password</label><br>
+      <input type="password" name="confirmPassword" id="signup-confirm" required><br>
+
+      <button type="submit">Sign Up</button>
     </form>
+
+    <div id="signup-message" class="message"></div>
+
     <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
   </section>
-  <section id="login-form" class="register">
-    <h1>Login to Period Tracker</h1>
-    <form action="http://localhost:3000/auth/login" method="POST">
 
-      <label for="identifier">Username or Email</label>
-      <input type="text" name="identifier" id="identifier" required>
-      <label for="password">Password</label>
-      <input type="password" name="password" id="password" required>
-      <button type="submit" name="Login">Login</button>
+  <!-- Login Form -->
+  <section id="login-form" class="register">
+    <h1>Login to HerCycle</h1>
+    
+    <form id="loginForm" action="/auth/login" method="POST">
+      <label for="identifier">Username or Email</label><br>
+      <input type="text" name="identifier" id="identifier" required><br>
+
+      <label for="login-password">Password</label><br>
+      <input type="password" name="password" id="login-password" required><br>
+
+      <button type="submit">Login</button>
     </form>
-    <p>Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
-        </div>
+
+    <div id="login-message" class="message"></div>
+
+    <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
   </section>
-  <script src="/public/auth.js"></script>
+
+  <script src="/auth.js"></script>
 </body>
 </html>
