@@ -21,7 +21,6 @@
   "homepage": "https://github.com/Belle011/HerCycle_solo#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "body-parser": "^2.2.2",
     "express": "^5.2.1",
     "mysql2": "^3.17.4"
   }

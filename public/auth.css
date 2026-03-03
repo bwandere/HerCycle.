@@ -42,3 +42,27 @@ p {
   text-align: center;
   padding-bottom: 40px;
 }
+.message {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 4px;
+  text-align: center;
+  min-height: 20px;
+}
+
+.message:empty {
+  display: none;
+}
+
+/* Optional: make success/error more visible */
+.message[style*="green"] {
+  background-color: #e6ffe6;
+  color: #006600;
+  border: 1px solid #99cc99;
+}
+
+.message[style*="red"] {
+  background-color: #ffe6e6;
+  color: #990000;
+  border: 1px solid #cc9999;
+}

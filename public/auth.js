@@ -1,6 +1,6 @@
-// public/auth.js – full updated version
+console.log("auth.js is running – fetch will be attempted to:", window.location.origin + "/auth/login");
+console.log("auth.js loaded successfully"); // debug
 
-// Toggle between login & register forms
 function showLogin() {
     document.getElementById('register-form').style.display = 'none';
     document.getElementById('login-form').style.display = 'block';
@@ -11,91 +11,42 @@ function showRegister() {
     document.getElementById('register-form').style.display = 'block';
 }
 
-// Auto-show login form if redirected after signup (optional but nice)
-window.addEventListener('DOMContentLoaded', () => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('mode') === 'login') {
-        showLogin();
-    }
-});
+// Login handler
+const loginForm = document.getElementById('loginForm');
+if (loginForm) {
+    console.log("Login form found – attaching handler");
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        console.log("Login submit intercepted");
 
-// ─────────────────────────────────────────────
-// Handle Signup submission (no page reload)
-document.getElementById('signupForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
+        const formData = new FormData(loginForm);
+        const messageDiv = document.getElementById('login-message');
 
-    const formData = new FormData(e.target);
-    const messageDiv = document.getElementById('signup-message');
+        if (messageDiv) messageDiv.textContent = 'Logging in...';
 
-    if (messageDiv) messageDiv.textContent = '';
+        try {
+            const response = await fetch('/auth/login', {
+                method: 'POST',
+                body: formData
+            });
 
-    try {
-        const response = await fetch('/auth/signup', {
-            method: 'POST',
-            body: formData
-        });
+            const data = await response.json();
 
-        const data = await response.json();
-
-        if (messageDiv) {
-            messageDiv.textContent = data.message || 'Unexpected response';
-            messageDiv.style.color = data.success ? 'green' : 'red';
-            messageDiv.style.fontWeight = 'bold';
-        }
-
-        if (data.success && data.redirect) {
-            setTimeout(() => {
-                window.location.href = data.redirect;
-            }, 1800);
-        }
-    } catch (err) {
-        if (messageDiv) {
-            messageDiv.textContent = 'Connection issue – please try again';
-            messageDiv.style.color = 'red';
-        }
-    }
-});
-
-// ─────────────────────────────────────────────
-// Handle Login submission (no page reload)
-document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(e.target);
-    const messageDiv = document.getElementById('login-message');
-
-    if (messageDiv) messageDiv.textContent = '';
-
-    try {
-        const response = await fetch('/auth/login', {
-            method: 'POST',
-            body: formData
-        });
-
-        const data = await response.json();
-
-        if (messageDiv) {
-            messageDiv.textContent = data.message || 'Unexpected response';
-            messageDiv.style.color = data.success ? 'green' : 'red';
-            messageDiv.style.fontWeight = 'bold';
-        }
-
-        if (data.success) {
-            // Optional: save user info for later use (dashboard, profile, etc.)
-            if (data.user) {
-                localStorage.setItem('currentUser', JSON.stringify(data.user));
+            if (messageDiv) {
+                messageDiv.textContent = data.message;
+                messageDiv.style.color = data.success ? 'green' : 'red';
             }
 
-            if (data.redirect) {
+            if (data.success && data.redirect) {
                 setTimeout(() => {
                     window.location.href = data.redirect;
-                }, 1400);
+                }, 1200);
             }
+        } catch (err) {
+            console.error("Login fetch failed:", err);
+            if (messageDiv) messageDiv.textContent = 'Connection issue – server not reachable?';
         }
-    } catch (err) {
-        if (messageDiv) {
-            messageDiv.textContent = 'Connection issue – please try again';
-            messageDiv.style.color = 'red';
-        }
-    }
-});
+    });
+} else {
+    console.error("Login form NOT found – check id='loginForm'");
+}
