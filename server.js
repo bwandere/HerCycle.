@@ -5,53 +5,33 @@ const authRoutes = require('./routes/auth');
 
 const app = express();
 
-// ──────────────────────────────
-// Body parsing for forms & JSON
-// ──────────────────────────────
-app.use(express.urlencoded({ extended: true })); // HTML form POST
-app.use(express.json()); // JSON POST (fetch/AJAX)
+// Body parsing
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
-// ──────────────────────────────
-// Serve static files from 'public'
-// ──────────────────────────────
+// Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ──────────────────────────────
 // Serve login/signup page
-// ──────────────────────────────
 app.get('/auth', (req, res) => {
   res.sendFile(path.join(__dirname, 'views', 'auth.html'));
 });
 
-// ──────────────────────────────
-// API routes for auth
-// ──────────────────────────────
+// Auth API routes
 app.use('/auth', authRoutes);
 
-// ──────────────────────────────
-// Serve homepage (index.html)
+// Homepage
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// ──────────────────────────────
-// Catch-all for other HTML pages in 'public'
-// ──────────────────────────────
-app.get('/*.html', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', req.path));
-});
-
-// ──────────────────────────────
-// Fallback for non-HTML routes (optional)
-// ──────────────────────────────
+// 404 fallback
 app.use((req, res) => {
-  res.status(404).send('Page not found');
+  res.status(404).send("Page not found");
 });
 
-// ──────────────────────────────
 // Start server
-// ──────────────────────────────
 const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`🚀 HerCycle server running at http://localhost:${PORT}`);
 });
