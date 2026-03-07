@@ -136,31 +136,50 @@
     </section>
 
     <!-- Donations -->
-    <section id="donations" class="donations">
-      <div class="container">
-        <h2 class="section-title">Support Our Mission</h2>
-        <p class="section-subtitle">
-          Your contribution helps us continue educating and empowering young
-          women.
-        </p>
+    <!-- Donations -->
+<section id="donations" class="donations">
+  <div class="container">
+    <h2 class="section-title">Support Our Mission</h2>
+    <p class="section-subtitle">
+      Your contribution helps us continue educating and empowering young
+      women.
+    </p>
 
-        <div class="donation-options">
-          <div class="donation-card">
-            <h3>💖 One-Time Donation</h3>
-            <p>Support with a one-time gift.</p>
-            <button class="btn-primary">Donate Now</button>
-          </div>
-
-          <div class="donation-card">
-            <h3>🌱 Monthly Donation</h3>
-            <p>Join our mission with a recurring monthly contribution.</p>
-            <button class="btn-primary">Subscribe</button>
-          </div>
-        </div>
-
-        <p class="placeholder-note">[M-Pesa integration placeholder]</p>
+    <div class="donation-options">
+      <div class="donation-card">
+        <h3>💖 One-Time Donation</h3>
+        <p>Support with a one-time gift.</p>
+        <button class="btn-primary" onclick="donate()">Donate Now</button>
       </div>
-    </section>
+
+      <div class="donation-card">
+        <h3>🌱 Monthly Donation</h3>
+        <p>Join our mission with a recurring monthly contribution.</p>
+        <button class="btn-primary" onclick="subscribe()">Subscribe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donation Form Modal (hidden by default) -->
+  <!-- Hidden Modal Form -->
+<div id="donationModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fff; padding:20px; border-radius:10px; max-width:400px; width:90%;">
+    <h3>💖 Make a Donation</h3>
+    <form id="donationForm">
+      <label for="donorPhone">Phone Number:</label><br>
+      <input type="tel" id="donorPhone" name="phone" placeholder="2547XXXXXXXX" required style="width:100%; padding:8px; margin-bottom:10px;"><br>
+
+      <label for="donationAmount">Amount (KES):</label><br>
+      <input type="number" id="donationAmount" name="amount" placeholder="e.g., 100" required style="width:100%; padding:8px; margin-bottom:10px;"><br>
+
+      <div style="text-align:right;">
+        <button type="button" onclick="submitDonation()" class="btn-primary">Donate</button>
+        <button type="button" onclick="closeDonationForm()" style="margin-left:10px;">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+</section>
 
     <!-- Footer -->
     <footer class="footer">
@@ -206,9 +225,11 @@
         <p>&copy; 2025 HerCycle. All rights reserved.</p>
       </div>
     </footer>
+    <script src="/donate.js"></script>
 
     <script src="/app.js"></script>
   </body>
+ 
   <script
     type="module"
     src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
