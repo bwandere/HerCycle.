@@ -45,6 +45,18 @@ const shortCode = process.env.SHORTCODE;
 const passkey = process.env.PASSKEY;
 const environment = process.env.ENVIRONMENT || "sandbox";
 
+// Reusable axios instance with fixes for timeout/reset issues
+const axiosInstance = axios.create({
+  timeout: 90000,                    // 90 seconds – Daraja can be slow
+  proxy: false,                      // Bypass any local/system proxy
+  family: 4,                         // Force IPv4 (sometimes IPv6 causes resets)
+  headers: {
+    'User-Agent': 'HerCycle STK Client/1.0',
+    'Accept': 'application/json',
+    'Content-Type': 'application/json'
+  }
+});
+
 // ──────────────────────────────
 // Generate Access Token
 // ──────────────────────────────
@@ -56,11 +68,26 @@ async function getAccessToken() {
       ? "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials"
       : "https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials";
 
-  const response = await axios.get(url, {
-    headers: { Authorization: `Basic ${auth}` },
-  });
+  console.log(`Fetching token from: ${url}`);
+  console.log(`Using auth (first 10 chars): ${auth.substring(0, 10)}...`);
 
-  return response.data.access_token;
+  try {
+    const response = await axiosInstance.get(url, {
+      headers: { Authorization: `Basic ${auth}` },
+    });
+
+    const token = response.data.access_token;
+    console.log(`Token received (first 10 chars): ${token.substring(0, 10)}...`);
+
+    return token;
+  } catch (err) {
+    console.error("Token fetch failed:", err.message);
+    if (err.response) {
+      console.error("Token response status:", err.response.status);
+      console.error("Token response data:", err.response.data);
+    }
+    throw err;
+  }
 }
 
 // ──────────────────────────────
@@ -68,11 +95,22 @@ async function getAccessToken() {
 // ──────────────────────────────
 app.post("/donate", async (req, res) => {
   try {
-    const { phone, amount } = req.body;
+    let { phone, amount } = req.body;
 
     if (!phone || !amount) {
       return res.status(400).json({ error: "Phone number and amount are required" });
     }
+
+    // Normalize phone number (convert 07xx → 2547xx, remove non-digits)
+    phone = phone.replace(/\D/g, "");
+    if (phone.startsWith("0")) {
+      phone = "254" + phone.slice(1);
+    }
+    if (!phone.startsWith("254") || phone.length !== 12) {
+      return res.status(400).json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
+    }
+
+    console.log(`Donation request: phone=${phone}, amount=${amount}`);
 
     const token = await getAccessToken();
 
@@ -81,9 +119,15 @@ app.post("/donate", async (req, res) => {
       .toISOString()
       .replace(/[-:.TZ]/g, "")
       .slice(0, 14);
+
     const password = Buffer.from(shortCode + passkey + timestamp).toString("base64");
 
-    // STK Push data
+    // Validate callback URL
+    const callbackUrl = `${process.env.BASE_URL}/callback`;
+    if (!process.env.BASE_URL || !process.env.BASE_URL.startsWith("https://")) {
+      console.warn("WARNING: CallBackURL is not valid HTTPS – Safaricom will reject it");
+    }
+
     const stkData = {
       BusinessShortCode: shortCode,
       Password: password,
@@ -93,12 +137,15 @@ app.post("/donate", async (req, res) => {
       PartyA: phone,
       PartyB: shortCode,
       PhoneNumber: phone,
-      CallBackURL: `${process.env.BASE_URL}/callback`,
+      CallBackURL: callbackUrl,
       AccountReference: "HerCycle",
       TransactionDesc: "HerCycle Donation",
     };
 
-    const response = await axios.post(
+    console.log("Sending STK Push to:", environment === "sandbox" ? "sandbox" : "production");
+    console.log("Callback URL:", callbackUrl);
+
+    const response = await axiosInstance.post(
       environment === "sandbox"
         ? "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
         : "https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
@@ -106,10 +153,30 @@ app.post("/donate", async (req, res) => {
       { headers: { Authorization: `Bearer ${token}` } }
     );
 
-    res.json({ success: true, message: "STK Push initiated. Check your phone.", data: response.data });
+    console.log("STK Push success:", response.data);
+
+    res.json({ 
+      success: true, 
+      message: "STK Push initiated. Check your phone for prompt.", 
+      data: response.data 
+    });
   } catch (error) {
-    console.error("STK ERROR:", error.response?.data || error.message);
-    res.status(500).json({ success: false, error: "STK Push failed" });
+    console.error("STK FULL ERROR:", error);
+    if (error.response) {
+      console.error("Response status:", error.response.status);
+      console.error("Response data:", error.response.data);
+    } else if (error.request) {
+      console.error("No response received – network issue:", error.message);
+      console.error("Request details:", error.request);
+    } else {
+      console.error("Axios setup error:", error.message);
+    }
+
+    res.status(500).json({ 
+      success: false, 
+      error: "STK Push failed", 
+      details: error.message 
+    });
   }
 });
 
