@@ -1,27 +1,27 @@
-// db.js  ← overwrite everything with this
+// db.js
+const mysql = require('mysql2/promise');  // promise-based connection
 
-const mysql = require('mysql2/promise');  // ← important: /promise here
-
+// Create a connection pool
 const pool = mysql.createPool({
   host: 'localhost',
-  user: 'hercycle_user',
-  password: 'HerCycle@123',
-  database: 'hercycle',
+  user: 'hercycle_user',        // your MySQL username
+  password: 'HerCycle@123',     // your MySQL password
+  database: 'hercycle',         // your project database
   waitForConnections: true,
   connectionLimit: 10,          // allows multiple simultaneous queries
   queueLimit: 0
 });
 
-// Optional but very helpful: test connection when server starts
+// Test the database connection when server starts
 (async () => {
   try {
     const connection = await pool.getConnection();
     console.log('✅ MySQL pool created and test connection successful');
-    
-    // Quick test query
+
+    // Optional: quick test query
     await connection.query('SELECT 1');
     console.log('✅ Test query passed');
-    
+
     connection.release();
   } catch (err) {
     console.error('❌ Database pool failed to initialize:');
@@ -30,4 +30,4 @@ const pool = mysql.createPool({
   }
 })();
 
-module.exports = pool;  // ← export the pool (supports await db.query())
+module.exports = pool;  // export the pool for async/await queries

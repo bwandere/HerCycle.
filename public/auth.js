@@ -1,6 +1,8 @@
-console.log("auth.js is running – fetch will be attempted to:", window.location.origin + "/auth/login");
-console.log("auth.js loaded successfully"); // debug
+console.log("auth.js loaded");
 
+// -------------------------
+// Show/hide forms
+// -------------------------
 function showLogin() {
     document.getElementById('register-form').style.display = 'none';
     document.getElementById('login-form').style.display = 'block';
@@ -11,23 +13,25 @@ function showRegister() {
     document.getElementById('register-form').style.display = 'block';
 }
 
-// Login handler
+// -------------------------
+// LOGIN
+// -------------------------
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
-    console.log("Login form found – attaching handler");
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        console.log("Login submit intercepted");
 
-        const formData = new FormData(loginForm);
         const messageDiv = document.getElementById('login-message');
-
         if (messageDiv) messageDiv.textContent = 'Logging in...';
+
+        const identifier = loginForm.querySelector('[name="identifier"]').value;
+        const password = loginForm.querySelector('[name="password"]').value;
 
         try {
             const response = await fetch('/auth/login', {
                 method: 'POST',
-                body: formData
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ identifier, password })
             });
 
             const data = await response.json();
@@ -38,15 +42,54 @@ if (loginForm) {
             }
 
             if (data.success && data.redirect) {
-                setTimeout(() => {
-                    window.location.href = data.redirect;
-                }, 1200);
+                setTimeout(() => window.location.href = data.redirect, 1200);
             }
+
         } catch (err) {
             console.error("Login fetch failed:", err);
-            if (messageDiv) messageDiv.textContent = 'Connection issue – server not reachable?';
+            if (messageDiv) messageDiv.textContent = 'Server not reachable.';
         }
     });
-} else {
-    console.error("Login form NOT found – check id='loginForm'");
+}
+
+// -------------------------
+// SIGNUP
+// -------------------------
+const signupForm = document.getElementById('signupForm');
+if (signupForm) {
+    signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const messageDiv = document.getElementById('signup-message');
+        if (messageDiv) messageDiv.textContent = 'Creating account...';
+
+        const fullName = signupForm.querySelector('[name="fullName"]').value;
+        const email = signupForm.querySelector('[name="email"]').value;
+        const username = signupForm.querySelector('[name="username"]').value;
+        const password = signupForm.querySelector('[name="password"]').value;
+        const confirmPassword = signupForm.querySelector('[name="confirmPassword"]').value;
+
+        try {
+            const response = await fetch('/auth/signup', {
+                method: 'POST',
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ fullName, email, username, password, confirmPassword })
+            });
+
+            const data = await response.json();
+
+            if (messageDiv) {
+                messageDiv.textContent = data.message;
+                messageDiv.style.color = data.success ? 'green' : 'red';
+            }
+
+            if (data.success && data.redirect) {
+                setTimeout(() => showLogin(), 1200); // switch to login form
+            }
+
+        } catch (err) {
+            console.error("Signup fetch failed:", err);
+            if (messageDiv) messageDiv.textContent = 'Server not reachable.';
+        }
+    });
 }
