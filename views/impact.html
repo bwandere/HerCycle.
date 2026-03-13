@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HerCycle Impact – Thank You for Your Support</title>
+  <link rel="stylesheet" href="/auth.css"> <!-- Reuse your main styles if any -->
+
+  <style>
+    :root {
+      --primary: #d81e5b;
+      --primary-light: #ff6b81;
+      --gray: #555;
+      --light-bg: #f9f9f9;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--light-bg);
+      color: #333;
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .thank-you-card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      margin-bottom: 50px;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-size: 2.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 50px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-number {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 12px 0 6px;
+    }
+
+    .stat-label {
+      color: var(--gray);
+      font-size: 1.1rem;
+    }
+
+    .progress-section {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      margin-bottom: 50px;
+    }
+
+    .progress-bar-outer {
+      background: #eee;
+      border-radius: 999px;
+      height: 24px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+      width: 0%;
+      transition: width 2s ease;
+      border-radius: 999px;
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--gray);
+    }
+
+    .recent-donations {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+
+    .recent-item {
+      padding: 16px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 1.1rem;
+    }
+
+    .recent-item:last-child {
+      border-bottom: none;
+    }
+
+    .cta {
+      text-align: center;
+      margin: 50px 0;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 16px 32px;
+      margin: 12px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn:hover {
+      background: #b51a4d;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(216,30,91,0.3);
+    }
+
+    .btn.secondary {
+      background: #444;
+    }
+
+    .btn.secondary:hover {
+      background: #333;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #777;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Thank You Card -->
+  <div class="thank-you-card">
+    <h1>Thank You for Your Support!</h1>
+    <p style="font-size:1.3rem; color:#555; margin:20px 0;">
+      Your generosity is helping provide menstrual health products, education, and dignity to girls and women across communities.
+    </p>
+    <p style="font-size:1.1rem; color:var(--primary); font-weight:600;">
+      Every pad, every workshop, every smile — starts with people like you ❤️
+    </p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Funds Raised</div>
+      <div class="stat-number">KSh 57,000</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Supporters</div>
+      <div class="stat-number">214</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Girls & Women Helped</div>
+      <div class="stat-number">950+</div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-section">
+    <h2>Monthly Fundraising Goal</h2>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressFill" style="width: 57%;"></div>
+    </div>
+    <div class="progress-text">57% of KSh 100,000 goal – March 2026</div>
+  </div>
+
+  <!-- Recent Donations -->
+  <div class="recent-donations">
+    <h2>Recent Donations</h2>
+    <div class="recent-item">Someone donated <strong>KSh 2,000</strong> • 3 minutes ago</div>
+    <div class="recent-item">Someone donated <strong>KSh 1,000</strong> • 18 minutes ago</div>
+    <div class="recent-item">Someone donated <strong>KSh 500</strong> • 1 hour ago</div>
+    <div class="recent-item">Someone donated <strong>KSh 5,000</strong> • 2 hours ago</div>
+    <div class="recent-item">Someone donated <strong>KSh 300</strong> • yesterday</div>
+  </div>
+
+  <!-- Call to Action -->
+  <div class="cta">
+    <a href="/" class="btn">Back to Home</a>
+    <a href="/auth" class="btn">Become a Monthly Supporter</a>
+    <a href="https://wa.me/?text=I+just+supported+HerCycle!+Join+me+🌸+https://your-site.com/impact" 
+       class="btn" target="_blank">
+      Share on WhatsApp
+    </a>
+  </div>
+
+</div>
+
+<script>
+  // Optional: animate progress bar on load
+  setTimeout(() => {
+    document.getElementById("progressFill").style.width = "57%";
+  }, 300);
+</script>
+
+</body>
+</html>
