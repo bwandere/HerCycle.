@@ -60,12 +60,15 @@ body {
 header {
   padding: 30px 20px;
   background-color: white;
+
 }
 header a {
   color: black;
 }
 .nav2 a {
   margin: 0 20px;
+  
+  
 }
 nav {
   justify-content: space-between;
@@ -73,14 +76,57 @@ nav {
 }
 nav a {
   font-size: 20px;
+  
 }
 nav a:hover {
   border-radius: 5px;
   padding: 10px;
-  background-color: black;
-  color: white;
+ text-decoration: underline;
   margin-bottom: 60px;
 }
+.dropbtn{
+  margin: 0 20px;
+  font-size: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+}
+/* Dropdown container */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* Dropdown content */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: white;
+  min-width: 200px;
+  z-index: 1;
+}
+
+/* Dropdown links */
+.dropdown-content a {
+  display: block;
+  padding: 7px;
+  color: black;
+  text-decoration: none;
+}
+
+/* Hover effect */
+.dropdown-content a:hover {
+  text-decoration: underline;
+}
+
+/* Show dropdown on hover */
+.dropdown:hover .dropdown-content {
+  display: block;
+  padding: 7px;
+}
+
 .buttons2 {
   border-radius: 5px;
   padding: 10px;

@@ -42,7 +42,7 @@ async function submitSubscription() {
     return;
   }
 
-  const phone = phoneInput.value.trim();
+  let phone = phoneInput.value.trim();
   const selectedTier = document.querySelector('input[name="subscriptionTier"]:checked');
 
   if (!phone) {
@@ -75,11 +75,26 @@ async function submitSubscription() {
   }
 
   // Validate phone format
-  const phoneRegex = /^2547\d{8}$/;
-  if (!phoneRegex.test(phone)) {
-    showSubscriptionMessage("Phone must be in format 2547XXXXXXXX (e.g. 254712345678)", "error");
-    return;
-  }
+ // Normalize phone number first (remove spaces, dashes, +, etc.)
+phone = phone.replace(/[\s\-\+]/g, "");
+
+// Auto-convert common formats
+if (phone.startsWith("0")) {
+  phone = "254" + phone.slice(1);
+}
+if (phone.startsWith("7") || phone.startsWith("1")) {
+  phone = "254" + phone;
+}
+
+// Now validate: must start with 2547 or 2541 and be exactly 12 digits
+const phoneRegex = /^254[17]\d{9}$/;
+if (!phoneRegex.test(phone)) {
+  showSubscriptionMessage(
+    "Phone number must be a valid Kenyan mobile number starting with 2547 or 2541 (e.g. 254712345678 or 254112345678)",
+    "error"
+  );
+  return;
+}
 
   // Disable button & show loading
   submitBtn.disabled = true;

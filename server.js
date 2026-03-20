@@ -91,7 +91,7 @@ async function getAccessToken() {
 }
 
 // ──────────────────────────────
-// Donation STK Push Endpoint
+// One-time Donation STK Push Endpoint (your original code)
 // ──────────────────────────────
 app.post("/donate", async (req, res) => {
   try {
@@ -101,7 +101,7 @@ app.post("/donate", async (req, res) => {
       return res.status(400).json({ error: "Phone number and amount are required" });
     }
 
-    // Normalize phone number (convert 07xx → 2547xx, remove non-digits)
+    // Normalize phone number
     phone = phone.replace(/\D/g, "");
     if (phone.startsWith("0")) {
       phone = "254" + phone.slice(1);
@@ -114,7 +114,6 @@ app.post("/donate", async (req, res) => {
 
     const token = await getAccessToken();
 
-    // Generate timestamp and password
     const timestamp = new Date()
       .toISOString()
       .replace(/[-:.TZ]/g, "")
@@ -122,7 +121,6 @@ app.post("/donate", async (req, res) => {
 
     const password = Buffer.from(shortCode + passkey + timestamp).toString("base64");
 
-    // Validate callback URL
     const callbackUrl = `${process.env.BASE_URL}/callback`;
     if (!process.env.BASE_URL || !process.env.BASE_URL.startsWith("https://")) {
       console.warn("WARNING: CallBackURL is not valid HTTPS – Safaricom will reject it");
@@ -142,7 +140,118 @@ app.post("/donate", async (req, res) => {
       TransactionDesc: "HerCycle Donation",
     };
 
-    console.log("Sending STK Push to:", environment === "sandbox" ? "sandbox" : "production");
+    console.log("Sending one-time STK Push to:", environment === "sandbox" ? "sandbox" : "production");
+
+    const response = await axiosInstance.post(
+      environment === "sandbox"
+        ? "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
+        : "https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
+      stkData,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    console.log("One-time STK Push success:", response.data);
+
+    res.json({ 
+      success: true, 
+      message: "STK Push initiated. Check your phone for prompt.", 
+      data: response.data 
+    });
+  } catch (error) {
+    console.error("DONATE FULL ERROR:", error);
+    if (error.response) {
+      console.error("Response status:", error.response.status);
+      console.error("Response data:", error.response.data);
+    } else if (error.request) {
+      console.error("No response received – network issue:", error.message);
+    } else {
+      console.error("Axios setup error:", error.message);
+    }
+
+    res.status(500).json({ 
+      success: false, 
+      error: "STK Push failed", 
+      details: error.message 
+    });
+  }
+});
+
+// ──────────────────────────────
+// Monthly Subscription STK Push Endpoint (new)
+// ──────────────────────────────
+app.post("/subscribe", async (req, res) => {
+  try {
+    let { phone, amount, tier } = req.body;
+
+    if (!phone || !amount || !tier) {
+      return res.status(400).json({ 
+        success: false, 
+        error: "Phone number, amount, and subscription tier are required" 
+      });
+    }
+
+    // Validate tier
+    const validTiers = ["gold", "silver", "bronze"];
+    tier = tier.toLowerCase();
+    if (!validTiers.includes(tier)) {
+      return res.status(400).json({ 
+        success: false, 
+        error: "Invalid tier. Must be gold, silver, or bronze" 
+      });
+    }
+
+    // Enforce minimum amount per tier (safety check)
+    const minAmounts = { gold: 5000, silver: 2000, bronze: 1000 };
+    if (parseFloat(amount) < minAmounts[tier]) {
+      return res.status(400).json({ 
+        success: false, 
+        error: `Minimum amount for ${tier} tier is KSh ${minAmounts[tier]}` 
+      });
+    }
+
+    // Normalize phone number
+    phone = phone.replace(/\D/g, "");
+    if (phone.startsWith("0")) {
+      phone = "254" + phone.slice(1);
+    }
+    if (!phone.startsWith("254") || phone.length !== 12) {
+      return res.status(400).json({ 
+        success: false, 
+        error: "Invalid phone number format. Use 2547XXXXXXXX" 
+      });
+    }
+
+    console.log(`Subscription request: tier=${tier}, phone=${phone}, amount=${amount}`);
+
+    const token = await getAccessToken();
+
+    const timestamp = new Date()
+      .toISOString()
+      .replace(/[-:.TZ]/g, "")
+      .slice(0, 14);
+
+    const password = Buffer.from(shortCode + passkey + timestamp).toString("base64");
+
+    const callbackUrl = `${process.env.BASE_URL}/callback`;
+    if (!process.env.BASE_URL || !process.env.BASE_URL.startsWith("https://")) {
+      console.warn("WARNING: Subscription CallBackURL is not valid HTTPS");
+    }
+
+    const stkData = {
+      BusinessShortCode: shortCode,
+      Password: password,
+      Timestamp: timestamp,
+      TransactionType: "CustomerPayBillOnline",
+      Amount: amount,
+      PartyA: phone,
+      PartyB: shortCode,
+      PhoneNumber: phone,
+      CallBackURL: callbackUrl,
+      AccountReference: `HerCycle-${tier.toUpperCase()}-Monthly`,
+      TransactionDesc: `Monthly ${tier.toUpperCase()} Subscription – HerCycle`,
+    };
+
+    console.log("Sending subscription STK Push to:", environment === "sandbox" ? "sandbox" : "production");
     console.log("Callback URL:", callbackUrl);
 
     const response = await axiosInstance.post(
@@ -153,28 +262,29 @@ app.post("/donate", async (req, res) => {
       { headers: { Authorization: `Bearer ${token}` } }
     );
 
-    console.log("STK Push success:", response.data);
+    console.log("Subscription STK Push success:", response.data);
 
     res.json({ 
       success: true, 
-      message: "STK Push initiated. Check your phone for prompt.", 
-      data: response.data 
+      message: `Monthly ${tier.toUpperCase()} subscription initiated. Check your phone for prompt.`, 
+      data: response.data,
+      tier,
+      amount
     });
   } catch (error) {
-    console.error("STK FULL ERROR:", error);
+    console.error("SUBSCRIPTION FULL ERROR:", error);
     if (error.response) {
       console.error("Response status:", error.response.status);
       console.error("Response data:", error.response.data);
     } else if (error.request) {
       console.error("No response received – network issue:", error.message);
-      console.error("Request details:", error.request);
     } else {
       console.error("Axios setup error:", error.message);
     }
 
     res.status(500).json({ 
       success: false, 
-      error: "STK Push failed", 
+      error: "Subscription STK Push failed", 
       details: error.message 
     });
   }
