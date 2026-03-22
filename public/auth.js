@@ -41,8 +41,19 @@ if (loginForm) {
                 messageDiv.style.color = data.success ? 'green' : 'red';
             }
 
-            if (data.success && data.redirect) {
-                setTimeout(() => window.location.href = data.redirect, 1200);
+            // Updated Redirect Logic
+            if (data.success) {
+                setTimeout(() => {
+                    // 1. Check if the backend sent a specific redirect path
+                    // 2. Otherwise, check the user role manually
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                    } else if (data.user && data.user.role === "admin") {
+                        window.location.href = "/admin.html";
+                    } else {
+                        window.location.href = "/index.html";
+                    }
+                }, 1200);
             }
 
         } catch (err) {

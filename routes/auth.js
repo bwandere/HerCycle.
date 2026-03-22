@@ -123,13 +123,16 @@ router.post("/login", async (req, res) => {
     console.log("Login successful:", user.username);
 
     res.json({
-      success: true,
-      message: user.role === "admin"
-        ? "Welcome Admin 👑"
-        : "Welcome back! 👤",
-      user,
-      redirect: "/index.html"
-    });
+  success: true,
+  message: user.role === "admin" 
+    ? "Welcome Admin 👑" 
+    : "Welcome back! 👤",
+  user,
+  // Check the role to determine the destination
+  redirect: user.role === "admin" 
+    ? "/admin.html" 
+    : "/index.html"
+});
 
   } catch (err) {
 

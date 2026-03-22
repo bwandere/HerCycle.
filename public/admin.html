@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HerCycle Admin Dashboard</title>
+  <style>
+:root {
+  --primary: #d81e5b;
+  --primary-dark: #9f1239;
+  --accent: #f472b6;
+  --bg: #f4f6fb;
+  --surface: rgba(255, 255, 255, 0.75);
+  --glass: rgba(255, 255, 255, 0.6);
+  --text: #111827;
+  --text-muted: #6b7280;
+  --border: rgba(255, 255, 255, 0.3);
+  --danger: #ef4444;
+  --success: #10b981;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  --shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* GLOBAL */
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: linear-gradient(135deg, #fdf2f8, #eef2ff);
+  color: var(--text);
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* HEADER */
+header {
+  backdrop-filter: blur(12px);
+  background: rgba(216, 30, 91, 0.85);
+  color: white;
+  padding: 1.8rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+header p {
+  margin-top: 0.3rem;
+  opacity: 0.85;
+}
+
+/* CONTAINER */
+.container {
+  max-width: 1350px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  border: none;
+  background: white;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: var(--shadow-soft);
+}
+
+.tab-btn:hover {
+  transform: translateY(-2px);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: white;
+}
+.tab-content {
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* Optional smooth animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* PROGRESS CARD */
+.progress-card{
+    margin-top: 40px;
+}
+.progress-card h2 {
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+/* Progress Bar Container */
+.progress-outer {
+  width: 100%;
+  height: 14px;
+  background: #f3f4f6;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* Progress Fill */
+.progress-inner {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  position: relative;
+  transition: width 0.8s ease-in-out;
+}
+
+/* Shine animation (modern effect ✨) */
+.progress-inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 50%;
+  height: 100%;
+  background: rgba(255,255,255,0.4);
+  transform: skewX(-20deg);
+  animation: shine 2.5s infinite;
+}
+
+@keyframes shine {
+  0% { left: -50%; }
+  100% { left: 120%; }
+}
+
+/* Label */
+.progress-label {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Optional: percentage highlight */
+.progress-label::before {
+  content: "Progress";
+  font-weight: 600;
+  color: var(--primary);
+}
+/* CARDS */
+.card {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+/* STAT CARDS */
+.stat-card {
+  background: linear-gradient(135deg, #ffffff, #fdf2f8);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+  transition: 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.stat-number {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-top: 0.3rem;
+}
+
+/* TABLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+thead {
+  background: linear-gradient(135deg, #fdf2f8, #f3e8ff);
+}
+
+th, td {
+  padding: 1rem;
+  text-align: left;
+}
+
+tbody tr {
+  transition: 0.2s;
+}
+
+tbody tr:hover {
+  background: rgba(216, 30, 91, 0.05);
+}
+
+/* BADGES */
+.role-badge,
+.status-badge {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.role-admin {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.role-user {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.status-completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-active {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* BUTTONS */
+button {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.btn {
+  background: #e5e7eb;
+}
+
+.btn:hover {
+  background: #d1d5db;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+}
+
+.actions button {
+  margin-right: 0.4rem;
+}
+
+/* SEARCH */
+.search-box {
+  margin-bottom: 1.5rem;
+  max-width: 400px;
+}
+
+input[type="search"] {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 999px;
+  border: none;
+  outline: none;
+  background: white;
+  box-shadow: var(--shadow-soft);
+  transition: 0.3s;
+}
+
+input[type="search"]:focus {
+  box-shadow: 0 0 0 3px rgba(216, 30, 91, 0.2);
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(6px);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 2rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-width: 400px;
+  width: 90%;
+}
+
+.modal-actions {
+  margin-top: 1.5rem;
+  text-align: right;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>HerCycle Admin Dashboard</h1>
+    <p>Manage users, donations, and subscriptions</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="users">Users</button>
+      <button class="tab-btn" data-tab="donations">Donations</button>
+      <button class="tab-btn" data-tab="subscriptions">Subscriptions</button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div id="overview" class="tab-content active">
+      <div class="grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Funds Raised</div>
+          <div class="stat-number">KSh 285,750</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Registered Users</div>
+          <div class="stat-number">214</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Subscriptions</div>
+          <div class="stat-number">47</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Girls Supported</div>
+          <div class="stat-number">950+</div>
+        </div>
+      </div>
+      <div class="card progress-card">
+      <h2>Monthly Fundraising Goal – March 2026</h2>
+      <div class="progress-outer">
+        <div class="progress-inner" style="width: 57%;"></div>
+      </div>
+      <div class="progress-label">57% of KSh 500,000 goal achieved</div>
+    </div>
+    </div>
+    
+
+    <!-- Users Tab -->
+    <div id="users" class="tab-content">
+      <div class="search-box">
+        <input type="search" id="searchUsers" placeholder="Search users by name, email or username..." />
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Donations Tab -->
+    <div id="donations" class="tab-content">
+      <div class="card">
+        <h2>One-Time Donations</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Phone (masked)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mar 9, 2026</td>
+              <td>KSh 2,000</td>
+              <td>2547******78</td>
+              <td><span class="status-badge status-completed">Completed</span></td>
+            </tr>
+            <!-- more rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Subscriptions Tab -->
+    <div id="subscriptions" class="tab-content">
+      <div class="card">
+        <h2>Monthly Subscriptions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Tier</th>
+              <th>Monthly Amount</th>
+              <th>Start Date</th>
+              <th>Next Billing</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>rosebella</td>
+              <td>Gold</td>
+              <td>KSh 5,000</td>
+              <td>Jan 15, 2026</td>
+              <td>Apr 15, 2026</td>
+              <td><span class="status-badge status-active">Active</span></td>
+              <td>
+                <button class="btn">Pause</button>
+                <button class="btn-danger">Cancel</button>
+              </td>
+            </tr>
+            <!-- more rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle">Confirm Action</h2>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" id="confirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Mock users data (replace with real fetch later)
+    let users = [
+      { id: 1, fullName: "Rosebella", username: "rosebella", email: "rose@example.com", role: "admin", joined: "2025-01-15" },
+      { id: 2, fullName: "Anne Katunge", username: "Katunge", email: "anne@example.com", role: "user", joined: "2025-02-10" },
+      { id: 3, fullName: "John Doe", username: "johndoe", email: "john@example.com", role: "user", joined: "2026-03-01" }
+    ];
+
+    function renderUsers() {
+      const tbody = document.getElementById("usersBody");
+      tbody.innerHTML = "";
+      users.forEach(user => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${user.id}</td>
+          <td>${user.fullName}</td>
+          <td>${user.username}</td>
+          <td>${user.email}</td>
+          <td><span class="role-badge role-${user.role}">${user.role.toUpperCase()}</span></td>
+          <td>${user.joined}</td>
+          <td>
+            <button onclick="changeRole(${user.id}, '${user.role === 'admin' ? 'user' : 'admin'}')">
+              ${user.role === 'admin' ? 'Demote' : 'Promote'}
+            </button>
+            <button class="btn-danger" onclick="deleteUser(${user.id})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function showMessage(text, type = "info") {
+      const msg = document.createElement("div");
+      msg.textContent = text;
+      msg.style.padding = "12px";
+      msg.style.margin = "1rem 0";
+      msg.style.borderRadius = "8px";
+      msg.style.background = type === "success" ? "#dcfce7" : type === "error" ? "#fee2e2" : "#dbeafe";
+      msg.style.color = type === "success" ? "#166534" : type === "error" ? "#991b1b" : "#1e40af";
+      document.querySelector(".container").prepend(msg);
+      setTimeout(() => msg.remove(), 5000);
+    }
+
+    function changeRole(userId, newRole) {
+      if (!confirm(`Change role to ${newRole.toUpperCase()}?`)) return;
+      const user = users.find(u => u.id === userId);
+      if (user) {
+        user.role = newRole;
+        renderUsers();
+        showMessage(`Role updated to ${newRole.toUpperCase()}`, "success");
+      }
+    }
+
+    function deleteUser(userId) {
+      if (!confirm("Delete user permanently?")) return;
+      users = users.filter(u => u.id !== userId);
+      renderUsers();
+      showMessage("User deleted", "success");
+    }
+
+    // Initial render
+    renderUsers();
+
+    // Search
+    document.getElementById("searchUsers")?.addEventListener("input", e => {
+      const term = e.target.value.toLowerCase();
+      const filtered = users.filter(u =>
+        u.fullName.toLowerCase().includes(term) ||
+        u.username.toLowerCase().includes(term) ||
+        u.email.toLowerCase().includes(term)
+      );
+      renderUsers(filtered);
+    });
+  </script>
+</body>
+</html>

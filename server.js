@@ -23,6 +23,10 @@ app.use(express.static(path.join(__dirname, "public")));
 app.get("/auth", (req, res) => {
   res.sendFile(path.join(__dirname, "views", "auth.html"));
 });
+// Serve admin page
+app.get("/admin", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "admin.html"));
+});
 
 // ──────────────────────────────
 // Auth API routes

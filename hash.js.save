@@ -1,0 +1,13 @@
+const bcrypt = require('bcrypt');
+
+const password = 'admin123';  // ← CHANGE THIS to your desired password
+
+bcrypt.hash(password, 10)
+  .then(hash => {
+    console.log('Your hashed password (copy this):');
+    console.log(hash);
+  })
+  .catch(err => {
+    console.error('Error:', err.message);
+  });
+
