@@ -44,7 +44,6 @@
     </section>
     <section class="hero2">
       <p>Track, Learn and connect</p>
-      <a href="#"><ion-icon name="chatbox-ellipses"></ion-icon></a>
     </section>
     <!-- Education Hub -->
     <section id="education" class="education">
@@ -275,6 +274,193 @@
         <p>&copy; 2025 HerCycle. All rights reserved.</p>
       </div>
     </footer>
+    <!-- Floating AI Chat Bubble -->
+<div id="aiChatBubble" style="
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(216,30,91,0.3);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.3s;
+">
+  <ion-icon name="chatbox-ellipses" style="font-size: 28px;"></ion-icon>
+</div>
+
+<!-- AI Chat Window (hidden by default) -->
+<div id="aiChatWindow" style="
+  position: fixed;
+  bottom: 90px;
+  right: 20px;
+  width: 340px;
+  height: 480px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+  border: 1px solid #ddd;
+">
+  <!-- Header -->
+  <div style="
+    background: var(--primary);
+    color: white;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  ">
+    <h3 style="margin: 0;color:rgb(229, 105, 146);">HerCycle AI Assistant 🌸</h3>
+    <button id="closeAiChat" style="
+      background: none;
+      border: none;
+      color: rgb(229, 105, 146);
+      font-size: 1.5rem;
+      cursor: pointer;
+    ">×</button>
+  </div>
+
+  <!-- Messages Area -->
+  <div id="aiMessages" style="
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    background: #f9f9f9;
+  ">
+    <!-- Messages will be added here -->
+  </div>
+
+  <!-- Input Area -->
+  <div style="
+    display: flex;
+    padding: 1rem;
+    border-top: 1px solid #eee;
+    background: white;
+  ">
+    <input type="text" id="aiUserInput" placeholder="Ask anything..." style="
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border: 1px solid #ddd;
+      border-radius: 999px;
+      outline: none;
+      margin-right: 0.5rem;
+    "/>
+    <button id="aiSend" style="
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 0.8rem 1.2rem;
+      cursor: pointer;
+    ">Send</button>
+  </div>
+</div>
+
+<script>
+  // Floating bubble toggle
+  document.getElementById("aiChatBubble")?.addEventListener("click", () => {
+    const window = document.getElementById("aiChatWindow");
+    window.style.display = window.style.display === "flex" ? "none" : "flex";
+  });
+
+  // Close button
+  document.getElementById("closeAiChat")?.addEventListener("click", () => {
+    document.getElementById("aiChatWindow").style.display = "none";
+  });
+
+  // Send message
+  document.getElementById("aiSend")?.addEventListener("click", sendAiMessage);
+  document.getElementById("aiUserInput")?.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendAiMessage();
+  });
+
+  async function sendAiMessage() {
+    const input = document.getElementById("aiUserInput");
+    const messagesDiv = document.getElementById("aiMessages");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    // Show user message
+    messagesDiv.innerHTML += `
+      <div style="text-align:right; margin: 0.8rem 0;">
+        <div style="
+          display: inline-block;
+          background: var(--primary-light);
+          color: white;
+          padding: 0.8rem 1.2rem;
+          border-radius: 18px 18px 0 18px;
+          max-width: 80%;
+        ">${message}</div>
+      </div>
+    `;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    input.value = "";
+
+    // Show loading
+    const loadingId = "ai-loading-" + Date.now();
+    messagesDiv.innerHTML += `
+      <div id="${loadingId}" style="margin: 1rem 0; color: var(--text-muted);">
+        Thinking...
+      </div>
+    `;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    try {
+      const res = await fetch("/api/ai-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await res.json();
+
+      // Remove loading
+      document.getElementById(loadingId)?.remove();
+
+      if (data.success) {
+        messagesDiv.innerHTML += `
+          <div style="margin: 0.8rem 0;">
+            <div style="
+              display: inline-block;
+              background: white;
+              border: 1px solid #eee;
+              padding: 0.8rem 1.2rem;
+              border-radius: 18px 18px 18px 0;
+              max-width: 80%;
+              line-height: 1.5;
+            ">${data.reply.replace(/\n/g, '<br>')}</div>
+          </div>
+        `;
+      } else {
+        messagesDiv.innerHTML += `
+          <div style="color: var(--danger); margin: 1rem 0;">
+            ${data.error || "Sorry, something went wrong."}
+          </div>
+        `;
+      }
+    } catch (err) {
+      messagesDiv.innerHTML += `
+        <div style="color: var(--danger); margin: 1rem 0;">
+          Network error — please try again.
+        </div>
+      `;
+    }
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+</script>
     <script src="/donate.js"></script>
     <script src="/subscribe.js"></script>
 

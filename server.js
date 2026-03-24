@@ -2,9 +2,11 @@ require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const axios = require("axios");
+const OpenAI = require("openai");
 const authRoutes = require("./routes/auth");
 
 const app = express();
+
 
 // ──────────────────────────────
 // Body parsing
@@ -305,7 +307,54 @@ app.post("/callback", (req, res) => {
     ResultDesc: "Accepted",
   });
 });
+// ──────────────────────────────
+// Improved Mock AI Chat (No OpenAI needed)
+// ──────────────────────────────
+app.post("/api/ai-chat", async (req, res) => {
+  try {
+    const { message } = req.body;
+    const lowerMsg = message.toLowerCase().trim();
 
+    console.log("Mock AI received:", message);
+
+    let reply = "Thank you for your question! 🌸 I'm here to help with HerCycle. What would you like to know?";
+
+    // Smart keyword-based responses
+    if (lowerMsg.includes("hello") || lowerMsg.includes("hi") || lowerMsg.includes("hey")) {
+      reply = "Hello! 👋 Welcome to HerCycle. How can I support you today?";
+    } 
+    else if (lowerMsg.includes("donat") || lowerMsg.includes("give") || lowerMsg.includes("support")) {
+      reply = "Your donations help provide sanitary pads, education, and dignity to girls and women in Kenya. Every contribution makes a big difference! 💖 Would you like to know about one-time or monthly donations?";
+    } 
+    else if (lowerMsg.includes("subscribe") || lowerMsg.includes("monthly")) {
+      reply = "Monthly subscriptions are the most impactful way to support us! We have three tiers:\n\n• Bronze (KSh 1,000)\n• Silver (KSh 2,000)\n• Gold (KSh 5,000)\n\nWhich one interests you?";
+    } 
+    else if (lowerMsg.includes("impact") || lowerMsg.includes("help") || lowerMsg.includes("girls")) {
+      reply = "So far, HerCycle has supported over 950 girls and women with menstrual products and education. Your support helps us reach even more! 🌍";
+    } 
+    else if (lowerMsg.includes("how") && lowerMsg.includes("use")) {
+      reply = "You can make a one-time donation or become a monthly supporter. Just click the Donate or Subscribe button on the homepage.";
+    } 
+    else if (lowerMsg.includes("thank")) {
+      reply = "You're very welcome! Thank you for being part of the HerCycle family 💕";
+    }
+
+    // Small delay to feel more natural
+    await new Promise(resolve => setTimeout(resolve, 600));
+
+    res.json({
+      success: true,
+      reply: reply
+    });
+
+  } catch (error) {
+    console.error("Mock AI Error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Something went wrong. Please try again."
+    });
+  }
+});
 // ──────────────────────────────
 // 404 fallback
 // ──────────────────────────────
