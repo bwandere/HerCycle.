@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HerCycle • Our Impact</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Inter', system_ui, sans-serif;
+    }
+    .logo-font {
+      font-family: 'Playfair Display', sans-serif;
+    }
+    .hero-bg {
+      background: linear-gradient(135deg, #f8c1d8, #f9a8d4);
+    }
+    .card {
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgb(236 72 153 / 0.1);
+    }
+  </style>
+</head>
+<body class="bg-pink-50 text-gray-800">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🌸</span>
+        <h1 class="text-2xl font-bold logo-font text-pink-600">HerCycle</h1>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#" class="font-medium text-gray-700 hover:text-pink-600">Impact</a>
+        <button onclick="alert('Thank you for donating! ❤️')" 
+                class="bg-pink-600 hover:bg-pink-700 text-white px-6 py-2 rounded-full font-medium flex items-center gap-2">
+          <i class="fas fa-heart"></i>
+          Donate
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-bg py-20 text-center">
+    <div class="max-w-4xl mx-auto px-6">
+      <h1 class="text-5xl md:text-6xl font-bold logo-font leading-tight text-pink-800">
+        Every Pad, A Promise.<br>
+        Every Girl, Empowered.
+      </h1>
+      <p class="mt-6 text-lg text-pink-700 max-w-2xl mx-auto">
+        Through your support, HerCycle has donated thousands of sanitary towels to schools across East Africa — keeping girls in school and breaking the cycle of period poverty.
+      </p>
+      <div class="mt-10">
+        <button onclick="document.getElementById('impact-section').scrollIntoView({ behavior: 'smooth' })" 
+                class="bg-white text-pink-600 px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl">
+          See Our Impact ↓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Impact in Numbers -->
+  <section id="impact-section" class="max-w-7xl mx-auto px-6 py-20">
+    <div class="text-center mb-12">
+      <h2 class="text-4xl font-bold logo-font text-gray-800">Our Impact in Numbers</h2>
+      <p class="text-pink-600 mt-3">Real change, measured. Every number represents a girl whose life has been transformed.</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="bg-white rounded-3xl p-8 card text-center">
+        <div class="mx-auto w-14 h-14 bg-pink-100 rounded-2xl flex items-center justify-center text-3xl mb-4">
+          📦
+        </div>
+        <h3 class="text-5xl font-bold text-pink-600">25,000+</h3>
+        <p class="text-gray-500 mt-2">Pads Donated</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 card text-center">
+        <div class="mx-auto w-14 h-14 bg-pink-100 rounded-2xl flex items-center justify-center text-3xl mb-4">
+          🏫
+        </div>
+        <h3 class="text-5xl font-bold text-pink-600">48</h3>
+        <p class="text-gray-500 mt-2">Schools Reached</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 card text-center">
+        <div class="mx-auto w-14 h-14 bg-pink-100 rounded-2xl flex items-center justify-center text-3xl mb-4">
+          👧
+        </div>
+        <h3 class="text-5xl font-bold text-pink-600">12,500+</h3>
+        <p class="text-gray-500 mt-2">Girls Supported</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-8 card text-center">
+        <div class="mx-auto w-14 h-14 bg-pink-100 rounded-2xl flex items-center justify-center text-3xl mb-4">
+          📈
+        </div>
+        <h3 class="text-5xl font-bold text-pink-600">94%</h3>
+        <p class="text-gray-500 mt-2">School Retention Rate</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Schools & Communities Reached -->
+  <section class="bg-white py-20">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-10">
+        <span class="bg-pink-100 text-pink-600 text-sm font-medium px-6 py-2 rounded-full">Where We've Been</span>
+        <h2 class="text-4xl font-bold logo-font mt-4">Schools & Communities Reached</h2>
+      </div>
+
+      <div class="space-y-16">
+        <!-- School 1 -->
+        <div class="grid md:grid-cols-2 gap-10 items-center">
+          <img src="https://picsum.photos/id/1015/800/500" alt="Kisumu Girls" 
+               class="rounded-3xl shadow-lg w-full h-full object-cover">
+          <div>
+            <h3 class="text-2xl font-semibold">Kisumu Girls' Secondary School</h3>
+            <p class="text-pink-600 flex items-center gap-2 mt-2">
+              <i class="fas fa-map-marker-alt"></i> Kisumu County, Kenya
+              <span class="mx-2">•</span> March 2025
+            </p>
+            <div class="flex gap-8 mt-6">
+              <div>
+                <p class="text-3xl font-bold text-pink-600">3,500</p>
+                <p class="text-sm text-gray-500">Pads donated</p>
+              </div>
+              <div>
+                <p class="text-3xl font-bold text-pink-600">420</p>
+                <p class="text-sm text-gray-500">Girls reached</p>
+              </div>
+            </div>
+            <blockquote class="mt-8 border-l-4 border-pink-300 pl-6 italic text-gray-600">
+              "Since the donation, our girls no longer miss school during their periods. Attendance has improved by 35%."
+              <br><span class="text-sm font-medium text-pink-600 mt-3 block">— Mrs. Achieng, Head Teacher</span>
+            </blockquote>
+          </div>
+        </div>
+
+        <!-- School 2 -->
+        <div class="grid md:grid-cols-2 gap-10 items-center">
+          <div class="order-2 md:order-1">
+            <h3 class="text-2xl font-semibold">Makindye Community School</h3>
+            <p class="text-pink-600 flex items-center gap-2 mt-2">
+              <i class="fas fa-map-marker-alt"></i> Kampala, Uganda
+              <span class="mx-2">•</span> January 2025
+            </p>
+            <div class="flex gap-8 mt-6">
+              <div>
+                <p class="text-3xl font-bold text-pink-600">2,800</p>
+                <p class="text-sm text-gray-500">Pads donated</p>
+              </div>
+              <div>
+                <p class="text-3xl font-bold text-pink-600">350</p>
+                <p class="text-sm text-gray-500">Girls reached</p>
+              </div>
+            </div>
+            <blockquote class="mt-8 border-l-4 border-pink-300 pl-6 italic text-gray-600">
+              "HerCycle didn’t just give us pads — they gave our girls dignity and confidence."
+              <br><span class="text-sm font-medium text-pink-600 mt-3 block">— Mr. Okello, School Director</span>
+            </blockquote>
+          </div>
+          <img src="https://picsum.photos/id/133/800/500" alt="Makindye School" 
+               class="rounded-3xl shadow-lg w-full h-full object-cover order-1 md:order-2">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Journey -->
+  <section class="max-w-7xl mx-auto px-6 py-20 bg-pink-50">
+    <div class="text-center mb-12">
+      <h2 class="text-4xl font-bold logo-font">Our Journey</h2>
+      <p class="text-gray-600 mt-3">From a small initiative to a movement — here’s how we got here.</p>
+    </div>
+
+    <div class="max-w-2xl mx-auto">
+      <div class="space-y-12">
+        <div class="flex gap-8">
+          <div class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center flex-shrink-0">Q1 2024</div>
+          <div>
+            <h4 class="font-semibold text-xl">Campaign Launch</h4>
+            <p class="text-gray-600">HerCycle donation initiative launched with our first 1,000 pads.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-8">
+          <div class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center flex-shrink-0">Q3 2024</div>
+          <div>
+            <h4 class="font-semibold text-xl">10,000 Pads Milestone</h4>
+            <p class="text-gray-600">Reached 10,000 pads donated across 15 schools in East Africa.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-8">
+          <div class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center flex-shrink-0">Q1 2025</div>
+          <div>
+            <h4 class="font-semibold text-xl">Education Workshops</h4>
+            <p class="text-gray-600">Launched menstrual health education workshops in 30 communities.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-8">
+          <div class="w-12 h-12 bg-pink-600 text-white rounded-full flex items-center justify-center flex-shrink-0">Q2 2025</div>
+          <div>
+            <h4 class="font-semibold text-xl">25,000+ Pads</h4>
+            <p class="text-gray-600">Surpassed 25,000 pads donated, empowering 12,500+ girls.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Join the Movement -->
+  <section class="bg-gradient-to-r from-pink-500 to-rose-500 py-20 text-white">
+    <div class="max-w-3xl mx-auto text-center px-6">
+      <div class="text-6xl mb-6">❤️</div>
+      <h2 class="text-4xl font-bold">Join the Movement</h2>
+      <p class="mt-4 text-xl opacity-90">
+        Every pad donated is a day of dignity restored.<br>
+        Help us reach 50,000 girls by the end of 2026.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4 justify-center">
+        <button onclick="alert('Thank you! Your donation will help more girls ❤️')" 
+                class="bg-white text-pink-600 px-10 py-4 rounded-full font-semibold text-lg flex items-center gap-3 hover:scale-105">
+          <i class="fas fa-heart"></i>
+          Donate Now
+        </button>
+        <button onclick="alert('Learn more about how we work')" 
+                class="border-2 border-white px-10 py-4 rounded-full font-semibold text-lg">
+          Learn More
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-white py-10 text-center text-sm text-gray-500">
+    <div class="flex items-center justify-center gap-2 mb-2">
+      <span class="text-2xl">🌸</span>
+      <span class="font-medium text-pink-600">HerCycle</span>
+    </div>
+    <p>© 2026 HerCycle • Breaking the cycle of period poverty, one pad at a time.</p>
+  </footer>
+
+  <script>
+    // Simple scroll animation for stats
+    window.addEventListener('scroll', () => {
+      const stats = document.querySelectorAll('.text-5xl');
+      stats.forEach(stat => {
+        if (stat.getBoundingClientRect().top < window.innerHeight - 100) {
+          stat.style.transition = 'all 1.5s ease';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

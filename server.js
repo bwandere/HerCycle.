@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const axios = require("axios");
-const OpenAI = require("openai");
+const Groq = require("groq-sdk");
 const authRoutes = require("./routes/auth");
 
 const app = express();
@@ -308,39 +308,43 @@ app.post("/callback", (req, res) => {
   });
 });
 // ──────────────────────────────
-// Improved Mock AI Chat (No OpenAI needed)
+// AI Chat Endpoint using Groq (Free & Fast)
 // ──────────────────────────────
 app.post("/api/ai-chat", async (req, res) => {
   try {
     const { message } = req.body;
-    const lowerMsg = message.toLowerCase().trim();
 
-    console.log("Mock AI received:", message);
-
-    let reply = "Thank you for your question! 🌸 I'm here to help with HerCycle. What would you like to know?";
-
-    // Smart keyword-based responses
-    if (lowerMsg.includes("hello") || lowerMsg.includes("hi") || lowerMsg.includes("hey")) {
-      reply = "Hello! 👋 Welcome to HerCycle. How can I support you today?";
-    } 
-    else if (lowerMsg.includes("donat") || lowerMsg.includes("give") || lowerMsg.includes("support")) {
-      reply = "Your donations help provide sanitary pads, education, and dignity to girls and women in Kenya. Every contribution makes a big difference! 💖 Would you like to know about one-time or monthly donations?";
-    } 
-    else if (lowerMsg.includes("subscribe") || lowerMsg.includes("monthly")) {
-      reply = "Monthly subscriptions are the most impactful way to support us! We have three tiers:\n\n• Bronze (KSh 1,000)\n• Silver (KSh 2,000)\n• Gold (KSh 5,000)\n\nWhich one interests you?";
-    } 
-    else if (lowerMsg.includes("impact") || lowerMsg.includes("help") || lowerMsg.includes("girls")) {
-      reply = "So far, HerCycle has supported over 950 girls and women with menstrual products and education. Your support helps us reach even more! 🌍";
-    } 
-    else if (lowerMsg.includes("how") && lowerMsg.includes("use")) {
-      reply = "You can make a one-time donation or become a monthly supporter. Just click the Donate or Subscribe button on the homepage.";
-    } 
-    else if (lowerMsg.includes("thank")) {
-      reply = "You're very welcome! Thank you for being part of the HerCycle family 💕";
+    if (!message || typeof message !== "string" || message.trim().length < 3) {
+      return res.status(400).json({ 
+        success: false, 
+        error: "Please type a proper question" 
+      });
     }
 
-    // Small delay to feel more natural
-    await new Promise(resolve => setTimeout(resolve, 600));
+    console.log("Groq AI Request:", message.substring(0, 80) + "...");
+
+    const groq = new Groq({
+      apiKey: process.env.GROQ_API_KEY,
+    });
+
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile",     // Fast and good quality (free tier friendly)
+      // model: "llama-3.1-8b-instant",     // Even faster & cheaper if you want
+      messages: [
+        {
+          role: "system",
+          content: `You are a warm, friendly, and empowering AI assistant for HerCycle — a Kenyan platform that supports menstrual health and dignity for girls and women. 
+                    Speak in simple, positive, encouraging language. Use emojis sparingly 🌸. Be helpful and respectful.`
+        },
+        { role: "user", content: message.trim() }
+      ],
+      temperature: 0.7,
+      max_tokens: 400,
+    });
+
+    const reply = completion.choices[0]?.message?.content?.trim() || "Sorry, I couldn't generate a response.";
+
+    console.log("Groq AI Response sent successfully");
 
     res.json({
       success: true,
@@ -348,10 +352,16 @@ app.post("/api/ai-chat", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Mock AI Error:", error);
+    console.error("=== GROQ ERROR ===");
+    console.error("Message:", error.message);
+    if (error.response) {
+      console.error("Status:", error.response.status);
+      console.error("Data:", error.response.data);
+    }
+
     res.status(500).json({
       success: false,
-      error: "Something went wrong. Please try again."
+      error: "AI is taking a short break 🌿 Please try again in a moment."
     });
   }
 });
