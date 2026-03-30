@@ -87,7 +87,7 @@ if (phone.startsWith("7") || phone.startsWith("1")) {
 }
 
 // Now validate: must start with 2547 or 2541 and be exactly 12 digits
-const phoneRegex = /^254[17]\d{9}$/;
+const phoneRegex = /^(?:\+254|0|254)[17]\d{8}$/;
 if (!phoneRegex.test(phone)) {
   showSubscriptionMessage(
     "Phone number must be a valid Kenyan mobile number starting with 2547 or 2541 (e.g. 254712345678 or 254112345678)",

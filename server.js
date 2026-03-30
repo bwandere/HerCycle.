@@ -115,7 +115,15 @@ app.post("/donate", async (req, res) => {
     if (!phone.startsWith("254") || phone.length !== 12) {
       return res.status(400).json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
     }
-
+    // Validate phone number
+const phoneRegex = /^(?:\+254|0|254)[17]\d{8}$/;
+if (!phoneRegex.test(phone)) {
+  showSubscriptionMessage(
+    "Phone number must be a valid Kenyan mobile number starting with 2547 or 2541 (e.g. 254712345678 or 254112345678)",
+    "error"
+  );
+  return;
+}
     console.log(`Donation request: phone=${phone}, amount=${amount}`);
 
     const token = await getAccessToken();
@@ -216,16 +224,14 @@ app.post("/subscribe", async (req, res) => {
     }
 
     // Normalize phone number
-    phone = phone.replace(/\D/g, "");
+   phone = phone.replace(/\D/g, "");
     if (phone.startsWith("0")) {
       phone = "254" + phone.slice(1);
     }
     if (!phone.startsWith("254") || phone.length !== 12) {
-      return res.status(400).json({ 
-        success: false, 
-        error: "Invalid phone number format. Use 2547XXXXXXXX" 
-      });
+      return res.status(400).json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
     }
+
 
     console.log(`Subscription request: tier=${tier}, phone=${phone}, amount=${amount}`);
 

@@ -1,5 +1,11 @@
 // public/donate.js
 
+// Phone number validation for Kenyan numbers (07XXXXXXXX or 01XXXXXXXX)
+function isValidKenyanPhone(phone) {
+    const phoneRegex = /^(07|01)\d{8}$/;   // Starts with 07 or 01, followed by 8 digits
+    return phoneRegex.test(phone.replace(/\s+/g, '')); // Remove any spaces
+}
+
 // Show donation modal
 function showDonationForm() {
   const modal = document.getElementById("donationModal");
@@ -12,13 +18,30 @@ function closeDonationForm() {
   if (modal) modal.style.display = "none";
 }
 
-// Submit donation (here you can call your STK Push API)
+// Submit donation with phone validation
 function submitDonation() {
-  const phone = document.getElementById("donorPhone").value;
-  const amount = document.getElementById("donationAmount").value;
+  const phoneInput = document.getElementById("donorPhone");
+  const amountInput = document.getElementById("donationAmount");
+
+  const phone = phoneInput ? phoneInput.value.trim() : "";
+  const amount = amountInput ? amountInput.value.trim() : "";
 
   if (!phone || !amount) {
     alert("Please enter both phone number and amount.");
+    return;
+  }
+
+  // Phone validation
+  if (!isValidKenyanPhone(phone)) {
+    alert("Please enter a valid Kenyan phone number.\nExample: 0712345678 or 0112345678");
+    if (phoneInput) phoneInput.focus();
+    return;
+  }
+
+  // Amount validation (basic)
+  const amountNum = parseFloat(amount);
+  if (isNaN(amountNum) || amountNum < 50) {
+    alert("Please enter a valid amount (minimum KES 50).");
     return;
   }
 

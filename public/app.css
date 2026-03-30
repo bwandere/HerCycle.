@@ -181,19 +181,6 @@ nav a:hover {
   background-color: rgb(229, 105, 146);
   color: black;
 }
-.hero2 {
-  margin-top: 50px;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 40px;
-  align-items: center;
-}
-.hero2 p {
-  font-size: 32px;
-  font-weight: bold;
-  text-align: center;
-  padding-left: 750px;
-}
 ion-icon {
   font-size: 80px;
   color: black;

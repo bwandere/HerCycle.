@@ -13,9 +13,9 @@
     .logo-font {
       font-family: 'Playfair Display', sans-serif;
     }
-    .hero-bg {
+    /* .hero-bg { 
       background: linear-gradient(135deg, #f8c1d8, #f9a8d4);
-    }
+    }*/
     .card {
       transition: all 0.3s ease;
     }
@@ -36,34 +36,48 @@
       </div>
       <div class="flex items-center gap-6">
         <a href="#" class="font-medium text-gray-700 hover:text-pink-600">Impact</a>
-        <button onclick="alert('Thank you for donating! ❤️')" 
-                class="bg-pink-600 hover:bg-pink-700 text-white px-6 py-2 rounded-full font-medium flex items-center gap-2">
-          <i class="fas fa-heart"></i>
-          Donate
-        </button>
+        <button onclick="window.location.href = 'index.html#donationForm'" 
+        class="bg-pink-600 hover:bg-pink-700 text-white px-6 py-2 rounded-full font-medium flex items-center gap-2">
+  <i class="fas fa-heart"></i>
+  Donate
+</button>
       </div>
     </div>
   </nav>
 
   <!-- Hero Section -->
-  <header class="hero-bg py-20 text-center">
-    <div class="max-w-4xl mx-auto px-6">
-      <h1 class="text-5xl md:text-6xl font-bold logo-font leading-tight text-pink-800">
-        Every Pad, A Promise.<br>
-        Every Girl, Empowered.
-      </h1>
-      <p class="mt-6 text-lg text-pink-700 max-w-2xl mx-auto">
-        Through your support, HerCycle has donated thousands of sanitary towels to schools across East Africa — keeping girls in school and breaking the cycle of period poverty.
-      </p>
-      <div class="mt-10">
-        <button onclick="document.getElementById('impact-section').scrollIntoView({ behavior: 'smooth' })" 
-                class="bg-white text-pink-600 px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl">
-          See Our Impact ↓
-        </button>
-      </div>
-    </div>
-  </header>
+  <header class="relative py-24 md:py-32 text-center overflow-hidden">
+  <!-- Background Image -->
+  <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" 
+       style="background-image: url('https://picsum.photos/id/1015/2000/1200');">
+    <!-- Dark overlay for better text readability -->
+    <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/50"></div>
+  </div>
 
+  <!-- Content -->
+  <div class="relative z-10 max-w-4xl mx-auto px-6">
+    <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold logo-font leading-tight text-white drop-shadow-lg">
+      Every Pad, A Promise.<br>
+      Every Girl, Empowered.
+    </h1>
+    
+    <p class="mt-8 text-lg md:text-xl text-white max-w-3xl mx-auto leading-relaxed drop-shadow">
+      Through your support, HerCycle has donated thousands of sanitary towels to schools across East Africa — 
+      keeping girls in school and breaking the cycle of period poverty.
+    </p>
+    
+    <div class="mt-12">
+      <button onclick="document.getElementById('impact-section').scrollIntoView({ behavior: 'smooth' })" 
+              class="bg-white hover:bg-pink-50 text-pink-600 px-10 py-5 rounded-full font-semibold text-lg shadow-2xl hover:shadow-pink-300 transition-all duration-300 flex items-center gap-3 mx-auto">
+        See Our Impact 
+        <span class="text-xl">↓</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Optional subtle bottom fade -->
+  <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-pink-50 to-transparent"></div>
+</header>
   <!-- Impact in Numbers -->
   <section id="impact-section" class="max-w-7xl mx-auto px-6 py-20">
     <div class="text-center mb-12">
