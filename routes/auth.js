@@ -131,7 +131,7 @@ router.post("/login", async (req, res) => {
   // Check the role to determine the destination
   redirect: user.role === "admin" 
     ? "/admin.html" 
-    : "/index.html"
+    : "/dash.html"
 });
 
   } catch (err) {

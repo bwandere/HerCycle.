@@ -6,6 +6,7 @@ const Groq = require("groq-sdk");
 const authRoutes = require("./routes/auth");
 
 const app = express();
+const db = require('./db'); 
 
 
 // ──────────────────────────────
@@ -23,7 +24,7 @@ app.use(express.static(path.join(__dirname, "public")));
 // Serve login/signup page
 // ──────────────────────────────
 app.get("/auth", (req, res) => {
-  res.sendFile(path.join(__dirname, "views", "auth.html"));
+  res.sendFile(path.join(__dirname, "views", "index.html"));
 });
 // Serve admin page
 app.get("/admin", (req, res) => {
@@ -41,7 +42,67 @@ app.use("/auth", authRoutes);
 app.get(/\.html$/, (req, res) => {
   res.sendFile(path.join(__dirname, "public", req.path));
 });
+// --- ADMIN API ROUTES ---
 
+// 1. Get Overall Stats
+app.get("/api/admin/stats", async (req, res) => {
+  try {
+    const [uCount] = await db.query("SELECT COUNT(*) as count FROM users");
+    const [oSum] = await db.query("SELECT SUM(amount) as total FROM one_time_donations WHERE status='completed'");
+    const [sCount] = await db.query("SELECT COUNT(*) as count FROM monthly_subscriptions WHERE status='active'");
+
+    res.json({
+      success: true,
+      data: {
+        totalUsers: uCount[0].count,
+        totalDonations: oSum[0].total || 0,
+        activeSubscriptions: sCount[0].count
+      }
+    });
+  } catch (err) {
+    console.error("Stats Error:", err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// 2. Get Users
+app.get("/api/admin/users", async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT id, fullName, username, email, role, created_at FROM users ORDER BY created_at DESC");
+    res.json({ success: true, users: rows });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// 3. Get One-Time Donations
+app.get("/api/admin/recent-donations", async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT amount, phone, status, transaction_ref, created_at FROM one_time_donations ORDER BY created_at DESC LIMIT 20");
+    res.json({ success: true, donations: rows });
+  } catch (err) {
+    console.error("Donations Error:", err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// 4. Get Monthly Subscriptions (Crucial: This was the 404 error)
+app.get("/api/admin/subscriptions", async (req, res) => {
+  try {
+    // Joining with users table to get the username
+    const query = `
+      SELECT s.*, u.username 
+      FROM monthly_subscriptions s 
+      LEFT JOIN users u ON s.user_id = u.id 
+      ORDER BY s.created_at DESC
+    `;
+    const [rows] = await db.query(query);
+    res.json({ success: true, subscriptions: rows });
+  } catch (err) {
+    console.error("Subscriptions Error:", err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
 // ──────────────────────────────
 // Daraja / M-Pesa Config
 // ──────────────────────────────
@@ -115,15 +176,6 @@ app.post("/donate", async (req, res) => {
     if (!phone.startsWith("254") || phone.length !== 12) {
       return res.status(400).json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
     }
-    // Validate phone number
-const phoneRegex = /^(?:\+254|0|254)[17]\d{8}$/;
-if (!phoneRegex.test(phone)) {
-  showSubscriptionMessage(
-    "Phone number must be a valid Kenyan mobile number starting with 2547 or 2541 (e.g. 254712345678 or 254112345678)",
-    "error"
-  );
-  return;
-}
     console.log(`Donation request: phone=${phone}, amount=${amount}`);
 
     const token = await getAccessToken();
