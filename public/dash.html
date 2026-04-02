@@ -59,51 +59,47 @@
     </section>
 
     <!-- Cycle Tracker -->
-    <section id="calendar-tracker" class="tracker calendar-tracker">
-      <div class="container">
-        <h2 class="section-title">Cycle Tracker (Calendar View)</h2>
-        <p class="section-subtitle">
-          Enter your last period start and end dates to see a 3-month forecast.
-        </p>
-
-        <div class="tracker-card">
-          <form id="calendarTrackerForm" class="tracker-form">
-            <div class="row">
-              <div class="col">
-                <label for="ctStart">Period Start Date</label>
-                <input type="date" id="ctStart" required />
-              </div>
-              <div class="col">
-                <label for="ctEnd">Period End Date</label>
-                <input type="date" id="ctEnd" required />
-              </div>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn-primary">Show Calendar</button>
-              <button type="button" id="ctReset" class="btn-secondary">
-                Reset
-              </button>
-            </div>
-          </form>
-
-          <div id="calendarOutput" class="calendar-output hidden">
-            <div id="monthsWrap" class="months-wrap"></div>
-            <div class="legend">
-              <span class="legend-item"
-                ><span class="legend-dot period"></span> Predicted period</span
-              >
-              <span class="legend-item"
-                ><span class="legend-dot fertile"></span> Fertile window</span
-              >
-              <span class="legend-item"
-                ><span class="legend-dot ovulation"></span> Ovulation day</span
-              >
-            </div>
+   <section id="calendar-tracker" class="tracker calendar-tracker">
+  <div class="container">
+    <h2 class="section-title">Cycle Tracker</h2>
+    
+    <div class="tracker-card">
+      <form id="calendarTrackerForm" class="tracker-form">
+        <div class="row">
+          <div class="col">
+            <label for="ctStart">Last Start Date</label>
+            <input type="date" id="ctStart" required />
+          </div>
+          <div class="col">
+            <label for="ctCycle">Cycle Length</label>
+            <input type="number" id="ctCycle" value="28" min="20" max="45" />
+          </div>
+          <div class="col">
+             <label for="ctDuration">Period Days</label>
+             <input type="number" id="ctDuration" value="5" min="1" max="10" />
           </div>
         </div>
+      </form>
+
+      <div id="calendarOutput" class="calendar-output">
+        <div class="calendar-nav">
+          <button id="prevMonth" class="nav-btn">&lsaquo;</button>
+          <h3 id="currentMonthDisplay">Month Year</h3>
+          <button id="nextMonth" class="nav-btn">&rsaquo;</button>
+        </div>
+        
+        <div id="singleMonthWrap" class="months-wrap">
+          </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot period"></span> Period</span>
+          <span class="legend-item"><span class="legend-dot fertile"></span> Fertile</span>
+          <span class="legend-item"><span class="legend-dot ovulation"></span> Ovulation</span>
+        </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
     <!-- Community Section -->
     <section id="forum" class="community">

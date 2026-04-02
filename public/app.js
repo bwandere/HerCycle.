@@ -2,278 +2,264 @@
 const articles = [
   {
     title: "Understanding Your Cycle",
+    category: "Health",
     text: "Learn the phases of the menstrual cycle and how they affect your body.",
   },
   {
     title: "Nutrition & Wellness",
-    text: "Discover how diet impacts reproductive health.",
+    category: "Wellness",
+    text: "Discover how diet impacts reproductive health and hormone balance.",
   },
   {
-    title: "Preventing Early Pregnancies",
-    text: "Tips and resources for informed decision-making.",
+    title: "Safe Decision Making",
+    category: "Safety",
+    text: "Resources and tips for informed reproductive health choices.",
   },
   {
     title: "STIs and Protection",
-    text: "Stay informed about sexually transmitted infections and prevention.",
+    category: "Health",
+    text: "Stay informed about sexually transmitted infections and prevention methods.",
   },
 ];
 
-// Render Articles + Search
 const articlesContainer = document.getElementById("articlesContainer");
 const searchInput = document.getElementById("searchInput");
-function renderArticles(filter = "") {
+const filterBtns = document.querySelectorAll(".filter-btn");
+
+let currentCategory = "all";
+
+function renderArticles() {
+  const searchTerm = searchInput.value.toLowerCase();
   articlesContainer.innerHTML = "";
-  articles
-    .filter((a) => a.title.toLowerCase().includes(filter.toLowerCase()))
-    .forEach((article) => {
-      const card = document.createElement("div");
-      card.className = "article-card";
-      card.innerHTML = `<h3>${article.title}</h3><p>${article.text}</p><a href="#" class="btn-secondary">Read More</a>`;
-      articlesContainer.appendChild(card);
-    });
-}
-searchInput.addEventListener("input", (e) => renderArticles(e.target.value));
-renderArticles();
 
-// Cycle Tracker Prediction
-/* Helpers (UTC-safe) */
-function parseDateInput(value) {
-  if (!value) return null;
-  const [y, m, d] = value.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
-}
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-function addDaysUTC(date, days) {
-  return new Date(
-    Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate() + days
-    )
-  );
-}
-function daysBetweenUTC(a, b) {
-  // integer days a->b
-  return Math.round(
-    (Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()) -
-      Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate())) /
-      MS_PER_DAY
-  );
-}
-
-/* DOM refs */
-const form = document.getElementById("calendarTrackerForm");
-const resetBtn = document.getElementById("ctReset");
-const output = document.getElementById("calendarOutput");
-const monthsWrap = document.querySelector("#monthsWrap");
-
-function clearOutput() {
-  monthsWrap.innerHTML = "";
-  output.classList.add("hidden");
-}
-
-/* create month grid data: returns array of Date objects for cells (including previous/next month fill) */
-function createMonthGrid(year, monthIndex) {
-  // first day of month (UTC)
-  const first = new Date(Date.UTC(year, monthIndex, 1));
-  const last = new Date(Date.UTC(year, monthIndex + 1, 0)); // last day of month
-  const startWeekday = first.getUTCDay(); // 0..6 (Sun..Sat)
-  const totalDays = last.getUTCDate();
-
-  // start from previous month's leftover days (to align Sun start)
-  const cells = [];
-  // previous month days
-  for (let i = startWeekday - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(year, monthIndex, 1 - (i + 1)));
-    cells.push({ date: d, outside: true });
-  }
-  // current month days
-  for (let d = 1; d <= totalDays; d++) {
-    cells.push({
-      date: new Date(Date.UTC(year, monthIndex, d)),
-      outside: false,
-    });
-  }
-  
-  
-  while (cells.length % 7 !== 0) {
-    const lastCellDate = cells[cells.length - 1].date;
-    const next = new Date(
-      Date.UTC(
-        lastCellDate.getUTCFullYear(),
-        lastCellDate.getUTCMonth(),
-        lastCellDate.getUTCDate() + 1
-      )
-    );
-    cells.push({ date: next, outside: true });
-  }
-  return cells;
-}
-
-/* mark ranges: returns a map dateKey-> {period:true/false, fertile:true/false, ovulation:true/false} */
-function buildMarks(predictedStarts, periodLength) {
-  const marks = new Map();
-  function markDay(d, keyName) {
-    const key = d.toISOString().slice(0, 10);
-    if (!marks.has(key))
-      marks.set(key, { period: false, fertile: false, ovulation: false });
-    marks.get(key)[keyName] = true;
-  }
-
-  predictedStarts.forEach((start) => {
-    // mark period days
-    for (let i = 0; i < periodLength; i++) {
-      const pd = addDaysUTC(start, i);
-      markDay(pd, "period");
-    }
-    // ovulation relative to the start: ovulation = start - 14
-    const ov = addDaysUTC(start, -14);
-    markDay(ov, "ovulation");
-    // fertile window: ov -4 to ov +1
-    for (let i = -4; i <= 1; i++) {
-      markDay(addDaysUTC(ov, i), "fertile");
-    }
+  const filtered = articles.filter((a) => {
+    const matchesSearch = a.title.toLowerCase().includes(searchTerm);
+    const matchesCategory = currentCategory === "all" || a.category === currentCategory;
+    return matchesSearch && matchesCategory;
   });
-  return marks;
-}
 
-/* generate predicted start dates: firstStart = lastEnd + 28; then +28 for each next cycle */
-function generatePredictedStarts(lastEndUTC, cycles = 6) {
-  const starts = [];
-  let s = addDaysUTC(lastEndUTC, 28); // exact 28 days after last end
-  for (let i = 0; i < cycles; i++) {
-    starts.push(
-      new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate()))
-    ); // copy
-    s = addDaysUTC(s, 28);
+  if (filtered.length === 0) {
+    articlesContainer.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No articles found matching your search.</p>`;
+    return;
   }
-  return starts;
+
+  filtered.forEach((article) => {
+    const card = document.createElement("div");
+    card.className = "article-card";
+    card.innerHTML = `
+      <div class="article-content">
+        <span class="article-tag">${article.category}</span>
+        <h3>${article.title}</h3>
+        <p>${article.text}</p>
+        <a href="#" class="read-more">Read Article ➔</a>
+      </div>
+    `;
+    articlesContainer.appendChild(card);
+  });
 }
 
-/* Render months and mark days according to marks map */
-function renderThreeMonths(startAfterDateUTC, marks, periodLength) {
-  // months: start from the month *after* startAfterDateUTC
-  const firstMonth = new Date(
-    Date.UTC(
-      startAfterDateUTC.getUTCFullYear(),
-      startAfterDateUTC.getUTCMonth() + 1,
-      1
-    )
-  );
-  monthsWrap.innerHTML = "";
+// Search Event
+searchInput.addEventListener("input", renderArticles);
 
-  for (let m = 0; m < 3; m++) {
-    const month = new Date(
-      Date.UTC(firstMonth.getUTCFullYear(), firstMonth.getUTCMonth() + m, 1)
-    );
-    const year = month.getUTCFullYear();
-    const monthIdx = month.getUTCMonth();
-    const monthName = month.toLocaleString(undefined, {
-      month: "long",
-      year: "numeric",
-    });
+// Filter Button Events
+filterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    // UI Update
+    filterBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    
+    // Logic Update
+    currentCategory = btn.getAttribute("data-category");
+    renderArticles();
+  });
+});
 
-    const card = document.createElement("div");
-    card.className = "month-card";
+// Initial Render
+renderArticles();
+// Cycle Tracker Prediction
+/**
+ * My Calendar Clone - Core Logic
+ * Handles infinite navigation and cycle predictions
+ */
 
-    // header
-    const header = document.createElement("div");
-    header.className = "month-header";
-    header.textContent = monthName;
-    card.appendChild(header);
+// --- 1. Initial State ---
+let viewDate = new Date(); // Controls which month the user is LOOKING at
+let userStartDate = new Date(); // The anchor date for predictions
+let userCycleLength = 28;
+let userPeriodDuration = 5;
 
-    // weekdays
-    const weekdays = document.createElement("div");
-    weekdays.className = "weekdays";
-    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((w) => {
-      const wEl = document.createElement("div");
-      wEl.textContent = w;
-      weekdays.appendChild(wEl);
-    });
-    card.appendChild(weekdays);
+// --- 2. DOM Elements ---
+const monthDisplay = document.getElementById("currentMonthDisplay");
+const gridContainer = document.getElementById("singleMonthWrap");
+const startInput = document.getElementById("ctStart");
+const cycleInput = document.getElementById("ctCycle");
+const durationInput = document.getElementById("ctDuration");
 
-    // days grid
-    const grid = document.createElement("div");
-    grid.className = "days-grid";
+// --- 3. Helper Functions (UTC Safe) ---
+const parseDateInput = (val) => {
+    if (!val) return null;
+    const [y, m, d] = val.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d));
+};
+
+const addDaysUTC = (date, days) => {
+    const result = new Date(date);
+    result.setUTCDate(result.getUTCDate() + days);
+    return result;
+};
+
+// --- 4. Prediction Engine ---
+function calculateCycleMarks() {
+    const marks = new Map();
+    if (!userStartDate) return marks;
+
+    // We start generating cycles from 6 months before the user's "Last Start Date"
+    // to ensure the calendar is populated if the user scrolls backward.
+    let currentCycleStart = new Date(userStartDate);
+    currentCycleStart = addDaysUTC(currentCycleStart, -(userCycleLength * 6));
+
+    // Generate 18 consecutive cycles (approx 1.5 years of data)
+    for (let i = 0; i < 18; i++) {
+        // A. Mark Period Days (Pink Dots)
+        for (let p = 0; p < userPeriodDuration; p++) {
+            const d = addDaysUTC(currentCycleStart, p);
+            marks.set(d.toISOString().slice(0, 10), { period: true });
+        }
+        
+        // B. Calculate Ovulation (Standard: 14 days before the NEXT period)
+        const nextCycleStart = addDaysUTC(currentCycleStart, userCycleLength);
+        const ovulationDay = addDaysUTC(nextCycleStart, -14);
+        const ovKey = ovulationDay.toISOString().slice(0, 10);
+        
+        // C. Mark Fertile Window (Teal Dots: 4 days before to 1 day after ovulation)
+        for (let f = -4; f <= 1; f++) {
+            const fertileDay = addDaysUTC(ovulationDay, f);
+            const fKey = fertileDay.toISOString().slice(0, 10);
+            // Only mark as fertile if it's not already marked as a period day
+            if (!marks.has(fKey)) marks.set(fKey, {});
+            marks.get(fKey).fertile = true;
+        }
+
+        // D. Mark Ovulation (Teal Circle)
+        if (!marks.has(ovKey)) marks.set(ovKey, {});
+        marks.get(ovKey).ovulation = true;
+
+        currentCycleStart = nextCycleStart;
+    }
+    return marks;
+}
+
+// --- 5. Calendar Grid Generator ---
+function createMonthGrid(year, monthIndex) {
+    const first = new Date(Date.UTC(year, monthIndex, 1));
+    const last = new Date(Date.UTC(year, monthIndex + 1, 0));
+    const startDay = first.getUTCDay(); // 0 = Sunday
+    const cells = [];
+
+    // Fill leading empty spaces from the previous month
+    for (let i = startDay - 1; i >= 0; i--) {
+        cells.push({ date: addDaysUTC(first, -(i + 1)), outside: true });
+    }
+    // Fill current month days
+    for (let d = 1; d <= last.getUTCDate(); d++) {
+        cells.push({ date: new Date(Date.UTC(year, monthIndex, d)), outside: false });
+    }
+    // Fill trailing spaces to complete the 7-column grid
+    while (cells.length % 7 !== 0) {
+        const lastDate = cells[cells.length - 1].date;
+        cells.push({ date: addDaysUTC(lastDate, 1), outside: true });
+    }
+    return cells;
+}
+
+// --- 6. UI Renderer ---
+function renderCalendar() {
+    gridContainer.innerHTML = "";
+    
+    // Update Month Label (e.g., "October 2026")
+    monthDisplay.textContent = viewDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+    const marks = calculateCycleMarks();
+    const year = viewDate.getUTCFullYear();
+    const monthIdx = viewDate.getUTCMonth();
     const cells = createMonthGrid(year, monthIdx);
     const todayKey = new Date().toISOString().slice(0, 10);
 
-    cells.forEach((cell) => {
-      const cellEl = document.createElement("div");
-      cellEl.className = "day-cell" + (cell.outside ? " outside" : "");
-      const key = cell.date.toISOString().slice(0, 10);
+    // Create S M T W T F S header
+    const weekHeader = document.createElement("div");
+    weekHeader.className = "weekdays";
+    ['S','M','T','W','T','F','S'].forEach(day => {
+        const d = document.createElement("div");
+        d.textContent = day;
+        weekHeader.appendChild(d);
+    });
+    gridContainer.appendChild(weekHeader);
 
-      const num = document.createElement("div");
-      num.className = "day-num";
-      num.textContent = cell.date.getUTCDate();
+    // Create the grid of days
+    const daysGrid = document.createElement("div");
+    daysGrid.className = "days-grid";
 
-      // apply marks
-      const mark = marks.get(key);
-      if (mark) {
-        if (mark.period) num.classList.add("period");
-        else if (mark.fertile) num.classList.add("fertile");
-        if (mark.ovulation) {
-          // make ovulation distinct by ovulation class (border)
-          num.classList.remove("fertile"); // ovulation visual priority
-          num.classList.add("ovulation");
+    cells.forEach(cell => {
+        const cellEl = document.createElement("div");
+        cellEl.className = "day-cell" + (cell.outside ? " outside" : "");
+        const key = cell.date.toISOString().slice(0, 10);
+
+        const num = document.createElement("div");
+        num.className = "day-num";
+        num.textContent = cell.date.getUTCDate();
+
+        // Apply Predictions
+        const mark = marks.get(key);
+        if (mark) {
+            if (mark.period) num.classList.add("period");
+            else if (mark.fertile) num.classList.add("fertile");
+            if (mark.ovulation) {
+                num.classList.remove("fertile"); // Circle takes priority over dot
+                num.classList.add("ovulation");
+            }
         }
-      }
 
-      // today
-      if (key === todayKey) cellEl.classList.add("today");
+        // Highlight "Today"
+        if (key === todayKey) cellEl.classList.add("today");
 
-      cellEl.appendChild(num);
-      grid.appendChild(cellEl);
+        cellEl.appendChild(num);
+        daysGrid.appendChild(cellEl);
     });
 
-    card.appendChild(grid);
-    monthsWrap.appendChild(card);
-  }
+    gridContainer.appendChild(daysGrid);
 }
 
-/* Main submit handler */
-form.addEventListener("submit", (ev) => {
-  ev.preventDefault();
-  monthsWrap.innerHTML = "";
+// --- 7. Interaction Listeners ---
 
-  const startVal = document.getElementById("ctStart").value;
-  const endVal = document.getElementById("ctEnd").value;
-  const startUTC = parseDateInput(startVal);
-  const endUTC = parseDateInput(endVal);
+// Month Navigation
+document.getElementById("prevMonth").onclick = () => {
+    viewDate.setMonth(viewDate.getMonth() - 1);
+    renderCalendar();
+};
 
-  if (!startUTC || !endUTC) {
-    alert("Please provide both start and end dates.");
-    return;
-  }
-  if (endUTC < startUTC) {
-    alert("End date must be same or after start date.");
-    return;
-  }
+document.getElementById("nextMonth").onclick = () => {
+    viewDate.setMonth(viewDate.getMonth() + 1);
+    renderCalendar();
+};
 
-  // period length inclusive
-  const periodLength = daysBetweenUTC(startUTC, endUTC) + 1;
-
-  // predicted starts for several cycles (we'll compute enough to cover 3 months window)
-  const predictedStarts = generatePredictedStarts(endUTC, 6); // 6 cycles -> covers many months
-
-  // build marks map
-  const marks = buildMarks(predictedStarts, periodLength);
-
-  // render 3 months starting after last end date
-  renderThreeMonths(endUTC, marks, periodLength);
-
-  output.classList.remove("hidden");
+// Live Update Settings
+[startInput, cycleInput, durationInput].forEach(input => {
+    input.oninput = () => {
+        userStartDate = parseDateInput(startInput.value);
+        userCycleLength = parseInt(cycleInput.value) || 28;
+        userPeriodDuration = parseInt(durationInput.value) || 5;
+        renderCalendar();
+    };
 });
 
-/* Reset */
-resetBtn.addEventListener("click", () => {
-  document.getElementById("ctStart").value = "";
-  document.getElementById("ctEnd").value = "";
-  clearOutput();
-});
+// --- 8. Initialization ---
+// Set the input field to today's date by default
+const todayStr = new Date().toISOString().split('T')[0];
+startInput.value = todayStr;
+userStartDate = parseDateInput(todayStr);
 
-/* init: clear default */
-clearOutput();
+// Initial Render
+renderCalendar();
 
 // Forum Posts (Fake Data)
 const forumPosts = [
