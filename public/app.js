@@ -4,21 +4,25 @@ const articles = [
     title: "Understanding Your Cycle",
     category: "Health",
     text: "Learn the phases of the menstrual cycle and how they affect your body.",
+    link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8098749/?utm_source=chatgpt.com"
   },
   {
     title: "Nutrition & Wellness",
     category: "Wellness",
     text: "Discover how diet impacts reproductive health and hormone balance.",
+    link: "https://www.sciencedirect.com/science/article/abs/pii/S3050503825000019?utm_source=chatgpt.com"
   },
   {
     title: "Safe Decision Making",
     category: "Safety",
     text: "Resources and tips for informed reproductive health choices.",
+    link: "https://bmcpublichealth.biomedcentral.com/articles/10.1186/s12889-023-15023-0?utm_source=chatgpt.com"
   },
   {
     title: "STIs and Protection",
     category: "Health",
     text: "Stay informed about sexually transmitted infections and prevention methods.",
+    link: "https://link.springer.com/article/10.1186/s12982-025-00485-x?utm_source=chatgpt.com"
   },
 ];
 
