@@ -9,29 +9,47 @@
   <body>
     <!-- Hero Section -->
     <header>
-      <nav>
-        <div class="nav1">
-          <a href="/index.html"><img src="/Images/logo3.png" alt="logo" /></a>
+      <!-- Updated HTML -->
+<nav>
+  <div class="nav-container">
+    <!-- Logo -->
+    <div class="nav1">
+      <a href="/index.html"><img src="/Images/logo3.png" alt="logo" /></a>
+    </div>
+
+    <!-- Menu Links -->
+    <div class="nav2" id="nav-menu">
+      <a href="#education">Education</a>
+      <a href="#calendar-tracker">Cycle Tracker</a>
+      <a href="#forum">Community</a>
+      
+      <div class="dropdown">
+        <button class="dropbtn">Donations ▼</button>
+        <div class="dropdown-content">
+          <a href="#donations">One-Time Donation</a>
+          <a href="#donations">Monthly Subscription</a>
+          <a href="/impact.html">Donation Impact</a>
         </div>
-        <div class="nav2">
-          <a href="#education">Education</a>
-          <a href="#calendar-tracker">Cycle Tracker</a>
-          <a href="#forum">Community</a>
-          <div class="dropdown">
-    <button class="dropbtn">Donations ▼</button>
-    <div class="dropdown-content">
-      <a href="#donations">One-Time Donation</a>
-      <a href="#donations">Monthly Subscription</a>
-      <a href="/impact.html">Donation Impact</a>
+      </div>
+      
+      <a href="#footer-contact">Contact</a>
+      
+    </div>
+
+    <!-- Auth Buttons -->
+    <div class="nav3">
+      <a class="buttons1" href="http://localhost:3000">Log out</a>
+      <a class="buttons" href="http://localhost:3000">Get Started</a>
+    </div>
+
+    <!-- Hamburger Menu Icon -->
+    <div class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
   </div>
-          <a href="#footer-contact">Contact</a>
-        </div>
-        <div class="nav3">
-          <a class="buttons2" href="http://localhost:3000">Log out</a>
-          <a class="buttons" href="http://localhost:3000">Get Started</a>
-        </div>
-      </nav>
+</nav>
     </header>
     <section class="hero">
       <img src="/Images/heartlogo.png" alt="heartlogo" />
@@ -44,20 +62,33 @@
     </section>
   <!-- Education Hub -->
     <section id="education" class="education">
-      <div class="container">
-        <h2 class="section-title">Education Hub</h2>
+  <div class="container">
+    <div class="education-header">
+      <h2 class="section-title">Education Hub</h2>
+      <p class="section-subtitle">Empowering you with knowledge for every stage of your journey.</p>
+      
+      <div class="search-wrapper">
         <input
           type="text"
           id="searchInput"
-          placeholder="Search articles..."
+          placeholder="Search topics (e.g., Nutrition, Safety)..."
           class="search-bar"
         />
-
-        <div id="articlesContainer" class="education-grid">
-        </div>
+        <i class="search-icon">🔍</i>
       </div>
-    </section>
+    </div>
 
+    <div id="categoryFilters" class="category-filters">
+      <button class="filter-btn active" data-category="all">All</button>
+      <button class="filter-btn" data-category="Health">Health</button>
+      <button class="filter-btn" data-category="Wellness">Wellness</button>
+      <button class="filter-btn" data-category="Safety">Safety</button>
+    </div>
+
+    <div id="articlesContainer" class="education-grid">
+      </div>
+  </div>
+</section>
     <!-- Cycle Tracker -->
    <section id="calendar-tracker" class="tracker calendar-tracker">
   <div class="container">
@@ -102,37 +133,34 @@
 </section>
 
     <!-- Community Section -->
-    <section id="forum" class="community">
-      <div class="container">
-        <h2 class="section-title">Join Our Community</h2>
-        <p class="section-subtitle">
-          Connect with others, share your experiences, and get support.
-        </p>
+<section id="forum" class="modern-forum">
+  <div class="container">
+    <div class="forum-header">
+      <h1 class="forum-title">💬 Community Forum</h1>
+      <p class="forum-subtitle">
+        A safe space for young women to share experiences, ask questions, and support each other on reproductive health.
+      </p>
+    </div>
 
-        <div class="community-grid">
-          <div class="community-card">
-            <h3>🌸 Stories & Experiences</h3>
-            <p>
-              Read real stories from other young women navigating reproductive
-              health.
-            </p>
-            <a href="#stories" class="btn-secondary">Read Stories</a>
-          </div>
-
-          <div class="community-card">
-            <h3>💬 Forum Discussions</h3>
-            <div id="forumPosts"></div>
-            <a href="#forum-full" class="btn-secondary">Visit Forum</a>
-          </div>
-
-          <div class="community-card">
-            <h3>🤝 Peer Support</h3>
-            <p>Connect directly with peers who can relate to your journey.</p>
-            <a href="#support" class="btn-secondary">Find Support</a>
-          </div>
-        </div>
+    <!-- New Post Composer -->
+    <div class="new-post-card">
+      <div class="composer-header">
+        <span class="composer-avatar">🌸</span>
+        <span class="composer-name">Share your thoughts...</span>
       </div>
-    </section>
+      <textarea id="postContent" 
+                placeholder="What’s on your mind today? Experiences with periods, contraception, emotional support..." 
+                rows="4"></textarea>
+      
+      <div class="composer-actions">
+        <button id="postBtn" class="btn-post">Post to Community</button>
+      </div>
+    </div>
+
+    <!-- Posts Feed -->
+    <div id="forumPosts" class="forum-feed"></div>
+  </div>
+</section>
 
     <!-- Donations -->
     <!-- Donations -->
@@ -247,18 +275,18 @@
 
         <div id="footer-contact">
           <h4>Contact</h4>
-          <p>Email: <a href="mailto:info@hercycle.org">info@hercycle.org</a></p>
-          <p>Phone: +254 700 123 456</p>
+          <p>Email: <a href="mailto:lofykings85@gmail.com">info@hercycle.org</a></p>
+          <p>Phone: +254 720 069 238</p>
           <p>Nairobi, Kenya</p>
         </div>
 
         <div class="footer-social">
           <h4>Follow Us</h4>
           <div class="social-icons">
-            <a href="#">📘</a>
-            <a href="#">🐦</a>
-            <a href="#">📸</a>
-            <a href="#">▶️</a>
+            <a href="#"><ion-icon class="social-icons" name="logo-instagram"></ion-icon></a>
+            <a href="#"><ion-icon class="social-icons" name="logo-facebook"></ion-icon></a>
+            <a href="#"><ion-icon class="social-icons" name="logo-whatsapp"></ion-icon></a>
+            <a href="#"><ion-icon class="social-icons" name="logo-linkedin"></ion-icon></a>
           </div>
         </div>
       </div>
@@ -454,18 +482,24 @@
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
   }
 </script>
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const navMenu = document.getElementById('nav-menu');
+  const nav3 = document.querySelector('.nav3');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('active');
+    navMenu.classList.toggle('active');
+    nav3.classList.toggle('active');
+  });
+</script>
+<script src="/forum.js"></script>
     <script src="/donate.js"></script>
     <script src="/subscribe.js"></script>
 
     <script src="/app.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
   </body>
  
-  <script
-    type="module"
-    src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
-  ></script>
-  <script
-    nomodule
-    src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
-  ></script>
 </html>

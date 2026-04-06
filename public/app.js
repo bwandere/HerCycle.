@@ -10,19 +10,19 @@ const articles = [
     title: "Nutrition & Wellness",
     category: "Wellness",
     text: "Discover how diet impacts reproductive health and hormone balance.",
-    link: "https://www.sciencedirect.com/science/article/abs/pii/S3050503825000019?utm_source=chatgpt.com"
+    link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12083016/"
   },
   {
     title: "Safe Decision Making",
     category: "Safety",
     text: "Resources and tips for informed reproductive health choices.",
-    link: "https://bmcpublichealth.biomedcentral.com/articles/10.1186/s12889-023-15023-0?utm_source=chatgpt.com"
+    link: "https://link.springer.com/article/10.1186/s12889-021-11926-y"
   },
   {
     title: "STIs and Protection",
     category: "Health",
     text: "Stay informed about sexually transmitted infections and prevention methods.",
-    link: "https://link.springer.com/article/10.1186/s12982-025-00485-x?utm_source=chatgpt.com"
+    link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9332350/"
   },
 ];
 
@@ -55,7 +55,7 @@ function renderArticles() {
         <span class="article-tag">${article.category}</span>
         <h3>${article.title}</h3>
         <p>${article.text}</p>
-        <a href="#" class="read-more">Read Article ➔</a>
+        <a href="${article.link}" target="_blank" class="read-more">Read Article ➔</a>
       </div>
     `;
     articlesContainer.appendChild(card);
