@@ -162,6 +162,17 @@
       width: 100%; padding: 0.8rem 1rem; border-radius: 999px; border: none;
       box-shadow: var(--shadow-soft); outline: none;
     }
+
+    .btn-report {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1.5rem;
+    }
   </style>
 </head>
 <body>
@@ -201,6 +212,12 @@
           <div id="goal-bar" class="progress-inner"></div>
         </div>
         <div class="progress-label" id="goal-text">Syncing with database...</div>
+      </div>
+
+      <!-- Generate Report Buttons - Added here only -->
+      <div style="text-align: center; margin-top: 2rem;">
+        <button onclick="generateFullReport()" class="btn-report">📊 Generate Full Report (PDF)</button>
+        <button onclick="generateCSVReport()" class="btn-report" style="background:#4f46e5; margin-left:15px;">📥 Download CSV Report</button>
       </div>
     </div>
 
@@ -266,7 +283,7 @@
   <script>
     const GOAL_AMOUNT = 500000;
 
-    // Tab Logic
+    // Tab Logic (unchanged)
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -345,7 +362,7 @@
       }
     }
 
-    // Client-side search for users
+    // Client-side search for users (unchanged)
     document.getElementById("searchUsers").addEventListener("input", (e) => {
       const val = e.target.value.toLowerCase();
       document.querySelectorAll("#usersBody tr").forEach(row => {
@@ -353,6 +370,59 @@
       });
     });
 
+    // ==================== GENERATE REPORT FUNCTIONS ====================
+
+    // Generate Full PDF Report (includes Users details)
+    function generateFullReport() {
+      const reportHTML = `
+        <h1 style="text-align:center;color:#d81e5b;">HerCycle Admin Report</h1>
+        <p style="text-align:center;">Generated on ${new Date().toLocaleString()}</p>
+        <hr>
+        <h2>Summary</h2>
+        <p><strong>Total Funds Raised:</strong> ${document.getElementById('stat-funds').textContent}</p>
+        <p><strong>Registered Users:</strong> ${document.getElementById('stat-users').textContent}</p>
+        <p><strong>Active Subscriptions:</strong> ${document.getElementById('stat-subs').textContent}</p>
+        <hr>
+        <h2>Users Details</h2>
+        <table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>${document.getElementById('usersBody').innerHTML || '<tr><td colspan="6">No users data loaded. Please visit Users tab first.</td></tr>'}</tbody>
+        </table>
+      `;
+
+      const originalContent = document.body.innerHTML;
+      document.body.innerHTML = reportHTML;
+      window.print();
+      document.body.innerHTML = originalContent;
+      window.location.reload();
+    }
+
+    // Generate CSV Report (Summary only)
+    function generateCSVReport() {
+      let csv = "Metric,Value\n";
+      csv += `Total Funds Raised,${document.getElementById('stat-funds').textContent}\n`;
+      csv += `Registered Users,${document.getElementById('stat-users').textContent}\n`;
+      csv += `Active Subscriptions,${document.getElementById('stat-subs').textContent}\n`;
+
+      const encodedUri = encodeURI("data:text/csv;charset=utf-8," + csv);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `HerCycle_Report_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initial load
     window.onload = () => fetchData('overview');
   </script>
 </body>

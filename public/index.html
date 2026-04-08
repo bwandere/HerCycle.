@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HerCycle-Login / Sign Up</title>
+  <title>HerCycle - Login / Sign Up</title>
   <link rel="stylesheet" href="/auth.css">
 </head>
 <body>
@@ -22,8 +22,8 @@
       <label for="username">Username</label><br>
       <input type="text" name="username" id="username" required><br>
 
-       <label for="signup-password">Password</label><br> 
-       <input type="password" name="password" id="signup-password" required><br> 
+      <label for="signup-password">Password</label><br> 
+      <input type="password" name="password" id="signup-password" required><br> 
 
       <label for="signup-confirm">Confirm Password</label><br> 
       <input type="password" name="confirmPassword" id="signup-confirm" required><br> 
@@ -53,7 +53,33 @@
 
     <div id="login-message" class="message"></div>
 
+    <!-- Forgot Password Link -->
+    <p style="text-align: center; margin-top: 10px;">
+      <a href="#" onclick="showForgotPassword()" style="color: var(--primary); text-decoration: none;">Forgot Password?</a>
+    </p>
+
     <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+  </section>
+
+  <!-- Forgot Password / Reset Section -->
+  <section id="forgot-form" class="register" style="display: none;">
+    <h1>Reset Password</h1>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 1.5rem;">
+      Enter your email address and we'll send you a link to reset your password.
+    </p>
+    
+    <form id="forgotForm">
+      <label for="reset-email">Email Address</label><br>
+      <input type="email" name="email" id="reset-email" required><br>
+
+      <button type="submit">Send Reset Link</button>
+    </form>
+
+    <div id="forgot-message" class="message"></div>
+
+    <p style="text-align: center; margin-top: 15px;">
+      <a href="#" onclick="showLogin()">Back to Login</a>
+    </p>
   </section>
 
   <script src="/auth.js"></script>

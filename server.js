@@ -18,7 +18,13 @@ app.use(express.json());
 // ──────────────────────────────
 // Serve static files
 // ──────────────────────────────
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(path.join(__dirname, "public"), {
+  setHeaders: (res, path) => {
+    if (path.endsWith('.html')) {
+      res.setHeader('Content-Type', 'text/html');
+    }
+  }
+}));
 
 // ──────────────────────────────
 // Serve login/signup page
@@ -35,6 +41,30 @@ app.get("/admin", (req, res) => {
 // Auth API routes
 // ──────────────────────────────
 app.use("/auth", authRoutes);
+// Reset Password Page - Fixed
+// Reset Password Page - Fixed Version
+app.get('/reset-password', (req, res) => {
+  const token = req.query.token;
+  const email = req.query.email;
+
+  if (!token || !email) {
+    console.warn("Reset password accessed without token or email");
+    return res.redirect('/auth');
+  }
+
+  // Explicitly set correct headers
+  res.set({
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-cache, no-store, must-revalidate'
+  });
+
+  res.sendFile(path.join(__dirname, 'views', 'reset-password.html'), (err) => {
+    if (err) {
+      console.error("Error sending reset-password.html:", err);
+      res.status(500).send("Error loading page");
+    }
+  });
+});
 
 // ──────────────────────────────
 // Serve other HTML files
@@ -423,6 +453,7 @@ app.post("/api/ai-chat", async (req, res) => {
     });
   }
 });
+
 // ──────────────────────────────
 // 404 fallback
 // ──────────────────────────────

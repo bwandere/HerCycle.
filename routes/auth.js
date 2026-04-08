@@ -1,4 +1,6 @@
 // routes/auth.js
+const nodemailer = require('nodemailer');
+const crypto = require('crypto');   // for generating token
 const express = require("express");
 const bcrypt = require("bcrypt");
 const router = express.Router();
@@ -146,5 +148,63 @@ router.post("/login", async (req, res) => {
   }
 
 });
+// Forgot Password Route with Real Email
+router.post('/forgot-password', async (req, res) => {
+  const { email } = req.body;
 
+  if (!email) {
+    return res.status(400).json({ success: false, error: "Email is required" });
+  }
+
+  try {
+    // Check if user exists
+    const [users] = await db.query(
+      'SELECT id FROM users WHERE email = ?',
+      [email]
+    );
+
+    if (users.length === 0) {
+      return res.json({ 
+        success: true, 
+        message: "If an account with that email exists, a reset link has been sent." 
+      });
+    }
+
+    // Create transporter
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+      }
+    });
+
+    const resetToken = require('crypto').randomBytes(32).toString('hex');
+    const resetLink = `http://localhost:3000/reset-password?token=${resetToken}`;
+
+    await transporter.sendMail({
+      from: `"HerCycle Support" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: "HerCycle Password Reset",
+      html: `
+        <h2>Reset Your Password</h2>
+        <p>Click the link below to reset your password:</p>
+        <a href="${resetLink}" style="background:#d81e5b;color:white;padding:12px 20px;border-radius:8px;text-decoration:none;">
+          Reset Password
+        </a>
+        <p>This link will expire in 1 hour.</p>
+      `
+    });
+
+    console.log(`Reset email sent to: ${email}`);
+    res.json({ success: true, message: "A password reset link has been sent to your email." });
+
+  } catch (err) {
+    console.error("Forgot Password Error:", err.message);
+    res.status(500).json({ 
+      success: false, 
+      error: "Failed to send reset email. Please check server logs." 
+    });
+  }
+});
 module.exports = router;
