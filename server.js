@@ -49,7 +49,7 @@ app.get('/reset-password', (req, res) => {
 
   if (!token || !email) {
     console.warn("Reset password accessed without token or email");
-    return res.redirect('/auth');
+    return res.redirect('/reset-password.html');
   }
 
   // Explicitly set correct headers
@@ -58,7 +58,7 @@ app.get('/reset-password', (req, res) => {
     'Cache-Control': 'no-cache, no-store, must-revalidate'
   });
 
-  res.sendFile(path.join(__dirname, 'views', 'reset-password.html'), (err) => {
+  res.sendFile(path.join(__dirname, 'public', 'reset-password.html'), (err) => {
     if (err) {
       console.error("Error sending reset-password.html:", err);
       res.status(500).send("Error loading page");

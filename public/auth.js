@@ -27,7 +27,7 @@ function isValidEmail(email) {
 // -------------------------
 function isStrongPassword(password) {
     if (!password) return { valid: false, message: "Password is required" };
-    if (password.length < 8) return { valid: false, message: "Too short" };
+    if (password.length < 8) return { valid: false, message: "Password should include atleast 8characters; uppercase, lowercase, number & symbol" };
     if (/\s/.test(password)) return { valid: false, message: "No spaces allowed" };
     
     const hasUpper = /[A-Z]/.test(password);
@@ -109,10 +109,73 @@ document.addEventListener('DOMContentLoaded', () => {
     if (signupForm) {
         signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            // ... your existing signup logic ...
-        });
-    }
+            const messageDiv = document.getElementById('signup-message');
+        if (messageDiv) messageDiv.textContent = 'Creating account...';
 
+        const fullName = signupForm.querySelector('[name="fullName"]').value.trim();
+        const email = signupForm.querySelector('[name="email"]').value.trim();
+        const username = signupForm.querySelector('[name="username"]').value.trim();
+        const password = signupForm.querySelector('[name="password"]').value;
+        const confirmPassword = signupForm.querySelector('[name="confirmPassword"]').value;
+
+        const emailCheck = isValidEmail(email);
+        if (!emailCheck.valid) {
+            messageDiv.textContent = emailCheck.message;
+            messageDiv.style.color = 'red';
+            return;
+        }
+
+        const passwordCheck = isStrongPassword(password);
+        if (!passwordCheck.valid) {
+            messageDiv.textContent = passwordCheck.message;
+            messageDiv.style.color = 'red';
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            messageDiv.textContent = "Passwords do not match";
+            messageDiv.style.color = 'red';
+            return;
+        }
+
+        try {
+            const response = await fetch('/auth/signup', {
+                method: 'POST',
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ fullName, email, username, password, confirmPassword })
+            });
+
+            const data = await response.json();
+
+            messageDiv.textContent = data.message;
+            messageDiv.style.color = data.success ? 'green' : 'red';
+
+            if (data.success) {
+                setTimeout(() => showLogin(), 1500);
+            }
+        } catch (err) {
+            console.error("Signup failed:", err);
+            messageDiv.textContent = 'Server not reachable.';
+        }
+    });
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded', () => {
+    setupRealTimeValidation();
+
+    const togglePassword = document.getElementById('togglePassword');
+    const toggleConfirm = document.getElementById('toggleConfirmPassword');
+
+    if (togglePassword) {
+        togglePassword.addEventListener('click', () =>
+            togglePasswordVisibility('password', 'togglePassword'));
+    }
+    if (toggleConfirm) {
+        toggleConfirm.addEventListener('click', () =>
+            togglePasswordVisibility('confirmPassword', 'toggleConfirmPassword'));
+    }
+});
     // Forgot Password Form
     const forgotForm = document.getElementById('forgotForm');
     if (forgotForm) {
