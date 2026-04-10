@@ -110,15 +110,42 @@ if (!phoneRegex.test(phone)) {
 
     const data = await response.json();
 
-    if (data.success) {
-      showSubscriptionMessage(
-        data.message || `Subscribed to ${tier.toUpperCase()} tier! Check your phone for prompt.`,
-        "success"
-      );
-      setTimeout(closeSubscriptionForm, 4000); // auto-close after 4 seconds
-    } else {
-      showSubscriptionMessage(data.error || "Subscription failed. Try again.", "error");
-    }
+if (data.success) {
+  // Close the subscription modal first
+  closeSubscriptionForm();
+
+  // Create a beautiful Thank You overlay
+  const thankYouHTML = `
+    <div style="text-align:center; padding:40px 30px; max-width:420px;">
+      <h2 style="color:#10b981; margin-bottom:15px; font-size:2rem;">✅ Thank You!</h2>
+      <p style="font-size:1.15rem; color:#e91e63; margin-bottom:20px; line-height:1.5;">
+        ${data.message || `You have successfully subscribed to the ${tier.toUpperCase()} tier!`}
+      </p>
+      <p style="color:#555; margin-bottom:25px;">
+        Check your phone for the M-Pesa prompt to complete the payment.
+      </p>
+      <p style="color:#666;">Redirecting to Impact Page...</p>
+    </div>
+  `;
+
+  // Create overlay
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.85); display: flex; align-items: center; 
+    justify-content: center; z-index: 9999; 
+  `;
+  overlay.innerHTML = thankYouHTML;
+  document.body.appendChild(overlay);
+
+  // Redirect to impact page after 3 seconds
+  setTimeout(() => {
+    window.location.href = "/impact.html";
+  }, 4000);
+
+} else {
+  showSubscriptionMessage(data.error || "Subscription failed. Please try again.", "error");
+}
   } catch (err) {
     console.error("Subscription fetch error:", err);
     showSubscriptionMessage("Network error – please check connection and try again.", "error");

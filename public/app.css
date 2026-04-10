@@ -95,6 +95,7 @@ nav {
   display: flex;
   align-items: center;
   gap: 2rem;
+  padding-left: 10px;
 }
 
 .nav2 a, .dropbtn {
@@ -107,7 +108,15 @@ nav {
 .nav2 a:hover, .dropbtn:hover {
   color: #e83e8c; /* Pink color - change to your brand color */
 }
-
+.nav3 {
+ position: absolute;
+  top: 10px;
+  right: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1100;
+}
 /* Dropdown */
 .dropdown {
   position: relative;

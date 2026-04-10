@@ -52,10 +52,41 @@ function submitDonation() {
     body: JSON.stringify({ phone, amount })
   })
     .then(res => res.json())
-    .then(data => {
-      alert(data.message || "STK Push initiated. Check your phone.");
-      closeDonationForm();
-    })
+.then(data => {
+  if (data.success) {
+    // Close the donation modal first
+    closeDonationForm();
+
+    // Show a nice Thank You message (instead of ugly alert)
+    const thankYouHTML = `
+      <div style="text-align:center; padding:30px 20px;">
+        <h2 style="color:#10b981; margin-bottom:15px;">✅ Thank You!</h2>
+        <p style="font-size:1.1rem; color:#e91e63; margin-bottom:20px;">
+          ${data.message || "Your donation has been initiated successfully."}
+        </p>
+        <p style="color:#666;">You will be redirected to the Impact page...</p>
+      </div>
+    `;
+
+    // Create a temporary full-screen thank you overlay
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+      background: rgba(0,0,0,0.85); display: flex; align-items: center; 
+      justify-content: center; z-index: 9999;
+    `;
+    overlay.innerHTML = thankYouHTML;
+    document.body.appendChild(overlay);
+
+    // Redirect after 2.5 seconds
+    setTimeout(() => {
+      window.location.href = "/impact.html";   // Change path if needed
+    }, 4000);
+
+  } else {
+    alert(data.error || "Payment initiation failed. Please try again.");
+  }
+})
     .catch(err => {
       console.error(err);
       alert("Error initiating donation. Try again.");
