@@ -88,14 +88,17 @@ nav {
 .nav1 img {
   height: 50px;
   width: auto;
+  margin-left: -150px;
 }
 
 /* Desktop Menu */
 .nav2 {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 2rem;
-  padding-left: 10px;
+  width: 100%;
+  margin-top: -60px;
 }
 
 .nav2 a, .dropbtn {
@@ -110,7 +113,7 @@ nav {
 }
 .nav3 {
  position: absolute;
-  top: 10px;
+  top: 5px;
   right: 30px;
   display: flex;
   align-items: center;
@@ -121,7 +124,11 @@ nav {
 .dropdown {
   position: relative;
 }
-
+.dropbtn{
+  border-style: none;
+  background-color: white;
+  font-size: 16px;
+}
 .dropdown-content {
   display: none;
   position: absolute;
@@ -772,7 +779,11 @@ body{
   .hamburger {
     display: flex;
   }
-
+.nav1 img {
+  height: 40px;
+  width: auto;
+  margin-left: -10px;
+}
   .nav2, .nav3 {
     display: none;
     flex-direction: column;
