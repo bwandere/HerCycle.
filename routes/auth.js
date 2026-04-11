@@ -73,6 +73,12 @@ router.post("/signup", async (req, res) => {
 // ──────────────────────────────
 // LOGIN
 // ──────────────────────────────
+// ──────────────────────────────
+// LOGIN (Updated)
+// ──────────────────────────────
+// ──────────────────────────────
+// LOGIN - Final Fixed Version
+// ──────────────────────────────
 router.post("/login", async (req, res) => {
 
   console.log("Login request body:", req.body);
@@ -87,10 +93,8 @@ router.post("/login", async (req, res) => {
   }
 
   try {
-
     const cleanIdentifier = identifier.trim();
 
-    // Find user
     const [rows] = await db.query(
       "SELECT id, fullName, username, email, role, password FROM users WHERE email = ? OR username = ? LIMIT 1",
       [cleanIdentifier, cleanIdentifier]
@@ -105,48 +109,56 @@ router.post("/login", async (req, res) => {
 
     const user = rows[0];
 
-    console.log("User found:", user.username);
-
-    // Compare password
     const passwordMatch = await bcrypt.compare(password, user.password);
 
-    if (!passwordMatch) {
-      console.log("Password mismatch for:", cleanIdentifier);
+    if (passwordMatch) {
 
+      // === CRITICAL: Save user to session on every successful login ===
+      req.session.user = {
+        id: user.id,
+        username: user.username,
+        fullName: user.fullName,
+        role: user.role
+      };
+
+      console.log("✅ Session successfully created for user:", user.username, "(ID:", user.id, ")");
+
+      // Remove password before sending to frontend
+      delete user.password;
+
+      res.json({
+        success: true,
+        message: user.role === "admin" ? "Welcome Admin 👑" : "Welcome back! 👤",
+        user,
+        redirect: user.role === "admin" ? "/admin.html" : "/dash.html"
+      });
+
+    } else {
+      console.log("Password mismatch for:", cleanIdentifier);
       return res.status(401).json({
         success: false,
         message: "Invalid username/email or password"
       });
     }
 
-    // Remove password before sending
-    delete user.password;
-
-    console.log("Login successful:", user.username);
-
-    res.json({
-  success: true,
-  message: user.role === "admin" 
-    ? "Welcome Admin 👑" 
-    : "Welcome back! 👤",
-  user,
-  // Check the role to determine the destination
-  redirect: user.role === "admin" 
-    ? "/admin.html" 
-    : "/dash.html"
-});
-
   } catch (err) {
-
     console.error("Login error:", err);
-
     res.status(500).json({
       success: false,
       message: "Login failed. Please try again."
     });
-
   }
-
+});
+// Logout
+// Logout Route - Fixed
+router.get('/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error("Logout error:", err);
+    }
+    // Redirect directly to the login page (index.html)
+    res.redirect('/');        // ← Changed to '/' because your root serves the login
+  });
 });
 // Forgot Password Route with Real Email
 router.post('/forgot-password', async (req, res) => {
@@ -180,7 +192,7 @@ router.post('/forgot-password', async (req, res) => {
     });
 
     const resetToken = require('crypto').randomBytes(32).toString('hex');
-    const resetLink = `http://localhost:3000/reset-password?token=${resetToken}`;
+    const resetLink = `http://localhost:3000/reset-pass?token=${resetToken}`;
 
     await transporter.sendMail({
       from: `"HerCycle Support" <${process.env.EMAIL_USER}>`,
@@ -204,6 +216,73 @@ router.post('/forgot-password', async (req, res) => {
     res.status(500).json({ 
       success: false, 
       error: "Failed to send reset email. Please check server logs." 
+    });
+  }
+});
+// Save New Cycle Entry from Calendar Tracker Form
+// Save New Cycle Entry - Improved
+router.post('/cycle', async (req, res) => {
+  const { period_start_date, cycle_length, period_duration } = req.body;
+
+  // Get user_id from session
+  const user_id = req.session?.user?.id;
+
+  // Since user must be logged in to reach this page, we can make the message softer
+  if (!user_id) {
+    return res.status(401).json({
+      success: false,
+      error: "Session expired. Please log in again."
+    });
+  }
+
+  if (!period_start_date) {
+    return res.status(400).json({
+      success: false,
+      error: "Period start date is required"
+    });
+  }
+
+  try {
+    // Calculate derived fields
+    const periodEndDate = period_duration 
+      ? new Date(new Date(period_start_date).getTime() + (period_duration - 1) * 86400000) 
+      : null;
+
+    const nextPeriodDate = cycle_length 
+      ? new Date(new Date(period_start_date).getTime() + cycle_length * 86400000) 
+      : null;
+
+    const ovulationDate = cycle_length 
+      ? new Date(new Date(period_start_date).getTime() + (cycle_length - 14) * 86400000) 
+      : null;
+
+    const [result] = await db.query(
+      `INSERT INTO cycle_tracker 
+       (user_id, period_start_date, cycle_length, period_duration, 
+        period_end_date, next_period_date, ovulation_date)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        user_id,
+        period_start_date,
+        cycle_length || 28,
+        period_duration || 5,
+        periodEndDate,
+        nextPeriodDate,
+        ovulationDate
+      ]
+    );
+
+    res.json({
+      success: true,
+      message: "Cycle tracked successfully!",
+      cycle_id: result.insertId
+    });
+
+  } catch (err) {
+    console.error("Error saving cycle entry:", err);
+    res.status(500).json({
+      success: false,
+      error: "Failed to save cycle. Please try again."
     });
   }
 });

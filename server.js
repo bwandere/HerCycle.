@@ -6,6 +6,17 @@ const Groq = require("groq-sdk");
 const authRoutes = require("./routes/auth");
 
 const app = express();
+const session = require('express-session');
+
+app.use(session({
+  secret: 'hercycle-secure-session-key-2026',   // Change this to something strong
+  resave: false,
+  saveUninitialized: false,
+  cookie: { 
+    secure: false, 
+    maxAge: 1000 * 60 * 60 * 24   // 24 hours
+  }
+}));
 const db = require('./db'); 
 
 

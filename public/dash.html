@@ -38,7 +38,7 @@
 
     <!-- Auth Buttons -->
     <div class="nav3">
-      <a class="buttons1" href="http://localhost:3000">Log out</a>
+     <a class="buttons1" href="/auth/logout">Log out</a>
       <a class="buttons" href="http://localhost:3000">Get Started</a>
     </div>
 
@@ -102,16 +102,21 @@
             <input type="date" id="ctStart" required />
           </div>
           <div class="col">
-            <label for="ctCycle">Cycle Length</label>
-            <input type="number" id="ctCycle" value="28" min="20" max="45" />
+            <label for="ctCycle">Cycle Length (days)</label>
+            <input type="number" id="ctCycle" value="28" min="20" max="45" required />
           </div>
           <div class="col">
-             <label for="ctDuration">Period Days</label>
-             <input type="number" id="ctDuration" value="5" min="1" max="10" />
+            <label for="ctDuration">Period Duration (days)</label>
+            <input type="number" id="ctDuration" value="5" min="1" max="10" required />
           </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <button type="submit" class="btn-submit">Save Cycle Entry</button>
         </div>
       </form>
 
+      <!-- Calendar Output -->
       <div id="calendarOutput" class="calendar-output">
         <div class="calendar-nav">
           <button id="prevMonth" class="nav-btn">&lsaquo;</button>
@@ -119,8 +124,7 @@
           <button id="nextMonth" class="nav-btn">&rsaquo;</button>
         </div>
         
-        <div id="singleMonthWrap" class="months-wrap">
-          </div>
+        <div id="singleMonthWrap" class="months-wrap"></div>
 
         <div class="legend">
           <span class="legend-item"><span class="legend-dot period"></span> Period</span>
@@ -131,7 +135,6 @@
     </div>
   </div>
 </section>
-
     <!-- Community Section -->
 <section id="forum" class="modern-forum">
   <div class="container">
@@ -481,6 +484,44 @@
 
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
   }
+</script>
+<script>
+document.getElementById('calendarTrackerForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const period_start_date = document.getElementById('ctStart').value;
+  const cycle_length = parseInt(document.getElementById('ctCycle').value) || 28;
+  const period_duration = parseInt(document.getElementById('ctDuration').value) || 5;
+
+  if (!period_start_date) {
+    alert("Please select your last period start date.");
+    return;
+  }
+
+  try {
+    const response = await fetch('/auth/cycle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        period_start_date,
+        cycle_length,
+        period_duration
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      alert("✅ Cycle tracked successfully!");
+      document.getElementById('calendarTrackerForm').reset();
+    } else {
+      alert("❌ " + (data.error || "Failed to save cycle"));
+    }
+  } catch (error) {
+    console.error(error);
+    alert("Network error. Please try again.");
+  }
+});
 </script>
 <script>
   const hamburger = document.getElementById('hamburger');
