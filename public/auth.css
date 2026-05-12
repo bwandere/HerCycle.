@@ -25,6 +25,7 @@ input {
   border-radius: 5px;
   margin: 20px 40px;
 }
+
 label {
   margin: 20px 40px;
 }
@@ -101,7 +102,7 @@ label {
   font-size: 14px;
 }
 
-/* Inputs */
+/* Inputs
 input {
   width: 80%;
   padding: 10px;
@@ -110,7 +111,7 @@ input {
   margin-bottom: 15px;
 }
 
-/* Button */
+Button
 button {
   width: 80%;
   padding: 10px;
@@ -124,7 +125,7 @@ button {
 
 button:hover {
   opacity: 0.9;
-}
+} 
 
 /* Paragraph */
 p {

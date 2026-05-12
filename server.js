@@ -53,7 +53,6 @@ app.get("/admin", (req, res) => {
 // ──────────────────────────────
 app.use("/auth", authRoutes);
 // Reset Password Page - Fixed
-// Reset Password Page - Fixed Version
 app.get('/reset-password', (req, res) => {
   const token = req.query.token;
   const email = req.query.email;
@@ -395,15 +394,73 @@ app.post("/subscribe", async (req, res) => {
   }
 });
 
-// ──────────────────────────────
-// M-Pesa Callback Endpoint
-// ──────────────────────────────
-app.post("/callback", (req, res) => {
-  console.log("MPESA CALLBACK RECEIVED:", JSON.stringify(req.body, null, 2));
+// ====================== MPESA CALLBACK - UPDATES DATABASE ======================
+app.post("/callback", async (req, res) => {
+  console.log("✅ FULL MPESA CALLBACK RECEIVED:", JSON.stringify(req.body, null, 2));
 
+  try {
+    const callback = req.body;
+
+    // Check if transaction was successful
+    if (callback.Body?.stkCallback?.ResultCode === "0") {
+      
+      const items = callback.Body.stkCallback.CallbackMetadata.Item;
+      const metadata = {};
+
+      items.forEach(item => {
+        metadata[item.Name] = item.Value;
+      });
+
+      const { Amount, PhoneNumber, AccountReference, TransactionId } = metadata;
+
+      // Determine if it's a donation or subscription
+      const isSubscription = AccountReference && (
+        AccountReference.toLowerCase().includes("gold") ||
+        AccountReference.toLowerCase().includes("silver") ||
+        AccountReference.toLowerCase().includes("bronze")
+      );
+
+      const userId = req.session?.user?.id || null;   // Optional: link to logged-in user
+
+      if (isSubscription) {
+        // Extract tier from AccountReference
+        let tier = "silver";
+        if (AccountReference.toLowerCase().includes("gold")) tier = "gold";
+        if (AccountReference.toLowerCase().includes("bronze")) tier = "bronze";
+
+        await db.query(
+          `INSERT INTO monthly_subscriptions 
+           (user_id, tier, amount, phone, transaction_ref, status, created_at)
+           VALUES (?, ?, ?, ?, ?, 'completed', NOW())`,
+          [userId, tier, Amount, PhoneNumber, TransactionId]
+        );
+
+        console.log(`✅ Subscription (${tier}) recorded for ${PhoneNumber}`);
+
+      } else {
+        // Regular Donation
+        await db.query(
+          `INSERT INTO one_time_donations 
+           (user_id, amount, phone, transaction_ref, status, created_at)
+           VALUES (?, ?, ?, ?, 'completed', NOW())`,
+          [userId, Amount, PhoneNumber, TransactionId]
+        );
+
+        console.log(`✅ Donation of KSh ${Amount} recorded for ${PhoneNumber}`);
+      }
+
+    } else {
+      console.log("❌ Transaction failed or was cancelled");
+    }
+
+  } catch (error) {
+    console.error("❌ Error processing M-Pesa callback:", error);
+  }
+
+  // Always acknowledge to Safaricom
   res.json({
     ResultCode: 0,
-    ResultDesc: "Accepted",
+    ResultDesc: "Accepted"
   });
 });
 // ──────────────────────────────

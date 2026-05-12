@@ -5,6 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HerCycle - Login / Sign Up</title>
   <link rel="stylesheet" href="/auth.css">
+  
+  <style>
+    /* Password Field with Inline Toggle */
+    .password-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 8px;
+  
+    }
+    .password-wrapper input {
+  width: 80%;
+  padding-right: 50px !important;   /* More space for the icon */
+  box-sizing: border-box;
+}
+
+    .toggle-password {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: #555;
+      padding: 0;
+      /* display: flex;
+      align-items: center;
+      justify-content: center; */
+      z-index: 10;
+      user-select: none;
+    }
+
+    .toggle-password:hover {
+      color: #333;
+    }
+  </style>
 </head>
 <body>
 
@@ -22,18 +59,23 @@
       <label for="username">Username</label><br>
       <input type="text" name="username" id="username" required><br>
 
-      <label for="signup-password">Password</label><br> 
-      <input type="password" name="password" id="signup-password" required><br> 
+      <label for="signup-password">Password</label><br>
+      <div class="password-wrapper">
+        <input type="password" name="password" id="signup-password" required>
+        <span class="toggle-password" onclick="togglePassword('signup-password')">👁</span>
+      </div><br>
 
-      <label for="signup-confirm">Confirm Password</label><br> 
-      <input type="password" name="confirmPassword" id="signup-confirm" required><br> 
+      <label for="signup-confirm">Confirm Password</label><br>
+      <div class="password-wrapper">
+        <input type="password" name="confirmPassword" id="signup-confirm" required>
+        <span class="toggle-password" onclick="togglePassword('signup-confirm')">👁</span>
+      </div><br>
+
       <div id="password-feedback"></div>
-
       <button type="submit">Sign Up</button>
     </form>
 
     <div id="signup-message" class="message"></div>
-
     <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
   </section>
 
@@ -46,14 +88,16 @@
       <input type="text" name="identifier" id="identifier" required><br>
 
       <label for="login-password">Password</label><br>
-      <input type="password" name="password" id="login-password" required><br>
+      <div class="password-wrapper">
+        <input type="password" name="password" id="login-password" required>
+        <span class="toggle-password" onclick="togglePassword('login-password')">👁</span>
+      </div><br>
 
       <button type="submit">Login</button>
     </form>
 
     <div id="login-message" class="message"></div>
 
-    <!-- Forgot Password Link -->
     <p style="text-align: center; margin-top: 10px;">
       <a href="#" onclick="showForgotPassword()" style="color: var(--primary); text-decoration: none;">Forgot Password?</a>
     </p>
@@ -61,7 +105,7 @@
     <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
   </section>
 
-  <!-- Forgot Password / Reset Section -->
+  <!-- Forgot Password Section -->
   <section id="forgot-form" class="register" style="display: none;">
     <h1>Reset Password</h1>
     <p style="text-align: center; color: var(--text-muted); margin-bottom: 1.5rem;">
@@ -71,17 +115,31 @@
     <form id="forgotForm">
       <label for="reset-email">Email Address</label><br>
       <input type="email" name="email" id="reset-email" required><br>
-
       <button type="submit">Send Reset Link</button>
     </form>
 
     <div id="forgot-message" class="message"></div>
-
     <p style="text-align: center; margin-top: 15px;">
       <a href="#" onclick="showLogin()">Back to Login</a>
     </p>
   </section>
 
   <script src="/auth.js"></script>
+
+  <!-- Password Toggle Script -->
+  <script>
+    function togglePassword(fieldId) {
+      const passwordField = document.getElementById(fieldId);
+      const toggleBtn = passwordField.parentElement.querySelector('.toggle-password');
+
+      if (passwordField.type === "password") {
+        passwordField.type = "text";
+        toggleBtn.textContent = "🙈";
+      } else {
+        passwordField.type = "password";
+        toggleBtn.textContent = "👁";
+      }
+    }
+  </script>
 </body>
 </html>
