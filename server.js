@@ -19,12 +19,42 @@ app.use(session({
 }));
 const db = require('./db'); 
 
+// ──────────────────────────────
+// Admin access guard
+// Blocks anyone who isn't logged in as an admin from reaching
+// the admin page or any /api/admin/* route.
+// ──────────────────────────────
+function requireAdmin(req, res, next) {
+  if (!req.session?.user) {
+    // Not logged in at all
+    if (req.path.startsWith('/api/')) {
+      return res.status(401).json({ success: false, error: 'Not authenticated' });
+    }
+    return res.redirect('/auth');
+  }
+  if (req.session.user.role !== 'admin') {
+    // Logged in, but not an admin
+    if (req.path.startsWith('/api/')) {
+      return res.status(403).json({ success: false, error: 'Admin access required' });
+    }
+    return res.redirect('/dash.html');
+  }
+  next();
+}
+
 
 // ──────────────────────────────
 // Body parsing
 // ──────────────────────────────
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+// ──────────────────────────────
+// Guard admin.html BEFORE static serving can hand it out directly.
+// ──────────────────────────────
+app.get(["/admin", "/admin.html"], requireAdmin, (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
 
 // ──────────────────────────────
 // Serve static files
