@@ -299,6 +299,10 @@
       try {
         if (tab === 'overview') {
           const res = await fetch('/api/admin/stats');
+           if (res.status === 401 || res.status === 403) {
+            window.location.href = '/index.html';
+            return;
+          }
           const data = await res.json();
           if (data.success) {
             document.getElementById('stat-funds').textContent = `KSh ${Number(data.data.totalDonations).toLocaleString()}`;
@@ -312,6 +316,10 @@
         } 
         else if (tab === 'users') {
           const res = await fetch('/api/admin/users');
+          if (res.status === 401 || res.status === 403) {
+            window.location.href = '/index.html';
+            return;
+          }
           const data = await res.json();
           if (data.success) {
             document.getElementById("usersBody").innerHTML = data.users.map(u => `
@@ -328,6 +336,10 @@
         } 
         else if (tab === 'donations') {
           const res = await fetch('/api/admin/recent-donations');
+          if (res.status === 401 || res.status === 403) {
+            window.location.href = '/index.html';
+            return;
+          }
           const data = await res.json();
           if (data.success) {
             document.getElementById("donationsBody").innerHTML = data.donations.map(d => `
@@ -343,6 +355,10 @@
         }
         else if (tab === 'subscriptions') {
           const res = await fetch('/api/admin/subscriptions');
+          if (res.status === 401 || res.status === 403) {
+            window.location.href = '/index.html';
+            return;
+          }
           const data = await res.json();
           if (data.success) {
             document.getElementById("subsBody").innerHTML = data.subscriptions.map(s => `
