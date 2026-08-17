@@ -1,28 +1,30 @@
-const { Pool } = require("pg");
+// db.js
+const { neon } = require("@neondatabase/serverless");
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
-});
+// Neon's HTTP driver: talks to Postgres over HTTPS (port 443)
+const sql = neon(process.env.DATABASE_URL);
 
-function toPgPlaceholders(sql) {
+// ──────────────────────────────
+// Compatibility wrapper
+// ──────────────────────────────
+function toPgPlaceholders(sqlText) {
   let i = 0;
-  return sql.replace(/\?/g, () => `$${++i}`);
+  return sqlText.replace(/\?/g, () => `$${++i}`);
 }
 
-async function query(sql, params = []) {
-  const pgSql = toPgPlaceholders(sql);
-  const result = await pool.query(pgSql, params);
-  return [result.rows];
+async function query(sqlText, params = []) {
+  const pgSql = toPgPlaceholders(sqlText);
+  const rows = await sql.query(pgSql, params);
+  return [rows];
 }
 
 // Test the database connection when the server starts
 (async () => {
   try {
-    await pool.query("SELECT 1");
-    console.log("✅ Postgres pool created and test connection successful");
+    await sql.query("SELECT 1", []);
+    console.log("✅ Postgres (Neon HTTP driver) connection successful");
   } catch (err) {
-    console.error("❌ Database pool failed to initialize:");
+    console.error("❌ Database connection failed:");
     console.error(err.message);
     if (err.code) console.error("Error code:", err.code);
   }
