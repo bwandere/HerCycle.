@@ -47,3 +47,6 @@ CREATE TABLE IF NOT EXISTS monthly_subscriptions (
 CREATE INDEX IF NOT EXISTS idx_cycle_tracker_user_id ON cycle_tracker(user_id);
 CREATE INDEX IF NOT EXISTS idx_donations_status ON one_time_donations(status);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON monthly_subscriptions(status);
+
+--hardcoding admin details
+UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
