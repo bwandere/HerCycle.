@@ -1,5 +1,8 @@
 // db.js
+const dns = require("dns");
 const { neon } = require("@neondatabase/serverless");
+
+dns.setDefaultResultOrder("ipv4first");
 
 // Neon's HTTP driver: talks to Postgres over HTTPS (port 443)
 const sql = neon(process.env.DATABASE_URL);
