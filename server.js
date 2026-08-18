@@ -8,6 +8,15 @@ const authRoutes = require("./routes/auth");
 const app = express();
 const session = require("express-session");
 
+app.set("trust proxy", 1);
+
+if (!process.env.SESSION_SECRET) {
+  console.error(
+    "❌ SESSION_SECRET is not set in .env -- refusing to start with an insecure default.",
+  );
+  process.exit(1);
+}
+
 app.use(
   session({
     secret: "hercycle-secure-session-key-2026", // Change this to something strong
@@ -188,6 +197,47 @@ app.get("/api/admin/subscriptions", async (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 });
+
+// ──────────────────────────────
+// Transaction status check (frontend polls this after STK Push)
+// ──────────────────────────────
+app.get("/api/transaction-status/:checkoutRequestId", async (req, res) => {
+  const { checkoutRequestId } = req.params;
+
+  try {
+    const [donationRows] = await db.query(
+      "SELECT status FROM one_time_donations WHERE checkout_request_id = ?",
+      [checkoutRequestId],
+    );
+    if (donationRows.length > 0) {
+      return res.json({
+        success: true,
+        type: "donation",
+        status: donationRows[0].status,
+      });
+    }
+
+    const [subRows] = await db.query(
+      "SELECT status FROM monthly_subscriptions WHERE checkout_request_id = ?",
+      [checkoutRequestId],
+    );
+    if (subRows.length > 0) {
+      return res.json({
+        success: true,
+        type: "subscription",
+        status: subRows[0].status,
+      });
+    }
+
+    res.status(404).json({ success: false, error: "Transaction not found" });
+  } catch (err) {
+    console.error("Transaction status check error:", err);
+    res
+      .status(500)
+      .json({ success: false, error: "Could not check transaction status" });
+  }
+});
+
 // ──────────────────────────────
 // Daraja / M-Pesa Config
 // ──────────────────────────────
@@ -318,6 +368,19 @@ app.post("/donate", async (req, res) => {
 
     console.log("One-time STK Push success:", response.data);
 
+    const checkoutRequestId = response.data.CheckoutRequestID;
+
+    // Record the transaction as pending right away
+    if (checkoutRequestId) {
+      const userId = req.session?.user?.id || null;
+      await db.query(
+        `INSERT INTO one_time_donations
+         (user_id, amount, phone, checkout_request_id, status, created_at)
+         VALUES (?, ?, ?, ?, 'pending', NOW())`,
+        [userId, amount, phone, checkoutRequestId],
+      );
+    }
+
     res.json({
       success: true,
       message: "STK Push initiated. Check your phone for prompt.",
@@ -436,6 +499,18 @@ app.post("/subscribe", async (req, res) => {
 
     console.log("Subscription STK Push success:", response.data);
 
+    const subCheckoutRequestId = response.data.CheckoutRequestID;
+
+    if (subCheckoutRequestId) {
+      const userId = req.session?.user?.id || null;
+      await db.query(
+        `INSERT INTO monthly_subscriptions
+         (user_id, tier, amount, phone, checkout_request_id, status, created_at)
+         VALUES (?, ?, ?, ?, ?, 'pending', NOW())`,
+        [userId, tier, amount, phone, subCheckoutRequestId],
+      );
+    }
+
     res.json({
       success: true,
       message: `Monthly ${tier.toUpperCase()} subscription initiated. Check your phone for prompt.`,
@@ -471,54 +546,68 @@ app.post("/callback", async (req, res) => {
 
   try {
     const callback = req.body;
+    const stkCallback = callback.Body?.stkCallback;
+    const checkoutRequestId = stkCallback?.CheckoutRequestID;
 
     // Check if transaction was successful
-    if (callback.Body?.stkCallback?.ResultCode === "0") {
-      const items = callback.Body.stkCallback.CallbackMetadata.Item;
-      const metadata = {};
+    if (!checkoutRequestId) {
+      console.error(
+        "❌ Callback missing CheckoutRequestID -- cannot match to a transaction",
+      );
+      return res.json({ ResultCode: 0, ResultDesc: "Accepted" });
+    }
 
+    if (stkCallback.ResultCode === 0 || stkCallback.ResultCode === "0") {
+      // Payment succeeded
+      const items = stkCallback.CallbackMetadata?.Item || [];
+      const metadata = {};
       items.forEach((item) => {
         metadata[item.Name] = item.Value;
       });
+      const { TransactionId } = metadata;
 
-      const { Amount, PhoneNumber, AccountReference, TransactionId } = metadata;
+      const [donationUpdate] = await db.query(
+        `UPDATE one_time_donations
+         SET status = 'completed', transaction_ref = ?
+         WHERE checkout_request_id = ?
+         RETURNING id`,
+        [TransactionId, checkoutRequestId],
+      );
 
-      // Determine if it's a donation or subscription
-      const isSubscription =
-        AccountReference &&
-        (AccountReference.toLowerCase().includes("gold") ||
-          AccountReference.toLowerCase().includes("silver") ||
-          AccountReference.toLowerCase().includes("bronze"));
-
-      const userId = req.session?.user?.id || null; // Optional: link to logged-in user
-
-      if (isSubscription) {
-        // Extract tier from AccountReference
-        let tier = "silver";
-        if (AccountReference.toLowerCase().includes("gold")) tier = "gold";
-        if (AccountReference.toLowerCase().includes("bronze")) tier = "bronze";
-
-        await db.query(
-          `INSERT INTO monthly_subscriptions 
-           (user_id, tier, amount, phone, transaction_ref, status, created_at)
-           VALUES (?, ?, ?, ?, ?, 'completed', NOW())`,
-          [userId, tier, Amount, PhoneNumber, TransactionId],
-        );
-
-        console.log(`✅ Subscription (${tier}) recorded for ${PhoneNumber}`);
+      if (donationUpdate.length > 0) {
+        console.log(`✅ Donation completed, ref ${TransactionId}`);
       } else {
-        // Regular Donation
-        await db.query(
-          `INSERT INTO one_time_donations 
-           (user_id, amount, phone, transaction_ref, status, created_at)
-           VALUES (?, ?, ?, ?, 'completed', NOW())`,
-          [userId, Amount, PhoneNumber, TransactionId],
+        const [subUpdate] = await db.query(
+          `UPDATE monthly_subscriptions
+           SET status = 'active', transaction_ref = ?
+           WHERE checkout_request_id = ?
+           RETURNING id`,
+          [TransactionId, checkoutRequestId],
         );
-
-        console.log(`✅ Donation of KSh ${Amount} recorded for ${PhoneNumber}`);
+        if (subUpdate.length > 0) {
+          console.log(`✅ Subscription activated, ref ${TransactionId}`);
+        } else {
+          console.warn(
+            `⚠️  Callback succeeded but no matching pending row for ${checkoutRequestId}`,
+          );
+        }
       }
     } else {
-      console.log("❌ Transaction failed or was cancelled");
+      // Payment failed or was cancelled by the user
+      console.log(
+        `❌ Transaction failed or cancelled: ${stkCallback.ResultDesc}`,
+      );
+
+      const [donationUpdate] = await db.query(
+        `UPDATE one_time_donations SET status = 'failed' WHERE checkout_request_id = ? RETURNING id`,
+        [checkoutRequestId],
+      );
+      if (donationUpdate.length === 0) {
+        await db.query(
+          `UPDATE monthly_subscriptions SET status = 'failed' WHERE checkout_request_id = ? RETURNING id`,
+          [checkoutRequestId],
+        );
+      }
     }
   } catch (error) {
     console.error("❌ Error processing M-Pesa callback:", error);
@@ -602,5 +691,5 @@ app.use((req, res) => {
 // ──────────────────────────────
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`🚀 HerCycle server running at http://localhost:${PORT}`);
+  console.log(`😎 HerCycle server running at http://localhost:${PORT}`);
 });
