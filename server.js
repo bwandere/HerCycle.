@@ -6,18 +6,20 @@ const Groq = require("groq-sdk");
 const authRoutes = require("./routes/auth");
 
 const app = express();
-const session = require('express-session');
+const session = require("express-session");
 
-app.use(session({
-  secret: 'hercycle-secure-session-key-2026',   // Change this to something strong
-  resave: false,
-  saveUninitialized: false,
-  cookie: { 
-    secure: false, 
-    maxAge: 1000 * 60 * 60 * 24   // 24 hours
-  }
-}));
-const db = require('./db'); 
+app.use(
+  session({
+    secret: "hercycle-secure-session-key-2026", // Change this to something strong
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: false,
+      maxAge: 1000 * 60 * 60 * 24, // 24 hours
+    },
+  }),
+);
+const db = require("./db");
 
 // ──────────────────────────────
 // Admin access guard
@@ -27,21 +29,24 @@ const db = require('./db');
 function requireAdmin(req, res, next) {
   if (!req.session?.user) {
     // Not logged in at all
-    if (req.path.startsWith('/api/')) {
-      return res.status(401).json({ success: false, error: 'Not authenticated' });
+    if (req.path.startsWith("/api/")) {
+      return res
+        .status(401)
+        .json({ success: false, error: "Not authenticated" });
     }
-    return res.redirect('/auth');
+    return res.redirect("/auth");
   }
-  if (req.session.user.role !== 'admin') {
+  if (req.session.user.role !== "admin") {
     // Logged in, but not an admin
-    if (req.path.startsWith('/api/')) {
-      return res.status(403).json({ success: false, error: 'Admin access required' });
+    if (req.path.startsWith("/api/")) {
+      return res
+        .status(403)
+        .json({ success: false, error: "Admin access required" });
     }
-    return res.redirect('/dash.html');
+    return res.redirect("/dash.html");
   }
   next();
 }
-
 
 // ──────────────────────────────
 // Body parsing
@@ -59,13 +64,15 @@ app.get(["/admin", "/admin.html"], requireAdmin, (req, res) => {
 // ──────────────────────────────
 // Serve static files
 // ──────────────────────────────
-app.use(express.static(path.join(__dirname, "public"), {
-  setHeaders: (res, path) => {
-    if (path.endsWith('.html')) {
-      res.setHeader('Content-Type', 'text/html');
-    }
-  }
-}));
+app.use(
+  express.static(path.join(__dirname, "public"), {
+    setHeaders: (res, path) => {
+      if (path.endsWith(".html")) {
+        res.setHeader("Content-Type", "text/html");
+      }
+    },
+  }),
+);
 
 // ──────────────────────────────
 // Serve login/signup page
@@ -83,22 +90,22 @@ app.get("/admin", (req, res) => {
 // ──────────────────────────────
 app.use("/auth", authRoutes);
 // Reset Password Page - Fixed
-app.get('/reset-password', (req, res) => {
+app.get("/reset-password", (req, res) => {
   const token = req.query.token;
   const email = req.query.email;
 
   if (!token || !email) {
     console.warn("Reset password accessed without token or email");
-    return res.redirect('/reset-password.html');
+    return res.redirect("/reset-password.html");
   }
 
   // Explicitly set correct headers
   res.set({
-    'Content-Type': 'text/html; charset=utf-8',
-    'Cache-Control': 'no-cache, no-store, must-revalidate'
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-cache, no-store, must-revalidate",
   });
 
-  res.sendFile(path.join(__dirname, 'public', 'reset-password.html'), (err) => {
+  res.sendFile(path.join(__dirname, "public", "reset-password.html"), (err) => {
     if (err) {
       console.error("Error sending reset-password.html:", err);
       res.status(500).send("Error loading page");
@@ -118,16 +125,20 @@ app.get(/\.html$/, (req, res) => {
 app.get("/api/admin/stats", async (req, res) => {
   try {
     const [uCount] = await db.query("SELECT COUNT(*) as count FROM users");
-    const [oSum] = await db.query("SELECT SUM(amount) as total FROM one_time_donations WHERE status='completed'");
-    const [sCount] = await db.query("SELECT COUNT(*) as count FROM monthly_subscriptions WHERE status='active'");
+    const [oSum] = await db.query(
+      "SELECT SUM(amount) as total FROM one_time_donations WHERE status='completed'",
+    );
+    const [sCount] = await db.query(
+      "SELECT COUNT(*) as count FROM monthly_subscriptions WHERE status='active'",
+    );
 
     res.json({
       success: true,
       data: {
         totalUsers: uCount[0].count,
         totalDonations: oSum[0].total || 0,
-        activeSubscriptions: sCount[0].count
-      }
+        activeSubscriptions: sCount[0].count,
+      },
     });
   } catch (err) {
     console.error("Stats Error:", err);
@@ -138,7 +149,9 @@ app.get("/api/admin/stats", async (req, res) => {
 // 2. Get Users
 app.get("/api/admin/users", async (req, res) => {
   try {
-    const [rows] = await db.query("SELECT id, fullName, username, email, role, created_at FROM users ORDER BY created_at DESC");
+    const [rows] = await db.query(
+      "SELECT id, fullName, username, email, role, created_at FROM users ORDER BY created_at DESC",
+    );
     res.json({ success: true, users: rows });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -148,7 +161,9 @@ app.get("/api/admin/users", async (req, res) => {
 // 3. Get One-Time Donations
 app.get("/api/admin/recent-donations", async (req, res) => {
   try {
-    const [rows] = await db.query("SELECT amount, phone, status, transaction_ref, created_at FROM one_time_donations ORDER BY created_at DESC LIMIT 20");
+    const [rows] = await db.query(
+      "SELECT amount, phone, status, transaction_ref, created_at FROM one_time_donations ORDER BY created_at DESC LIMIT 20",
+    );
     res.json({ success: true, donations: rows });
   } catch (err) {
     console.error("Donations Error:", err);
@@ -184,21 +199,23 @@ const environment = process.env.ENVIRONMENT || "sandbox";
 
 // Reusable axios instance with fixes for timeout/reset issues
 const axiosInstance = axios.create({
-  timeout: 90000,                    // 90 seconds – Daraja can be slow
-  proxy: false,                      // Bypass any local/system proxy
-  family: 4,                         // Force IPv4 (sometimes IPv6 causes resets)
+  timeout: 90000, // 90 seconds – Daraja can be slow
+  proxy: false, // Bypass any local/system proxy
+  family: 4, // Force IPv4 (sometimes IPv6 causes resets)
   headers: {
-    'User-Agent': 'HerCycle STK Client/1.0',
-    'Accept': 'application/json',
-    'Content-Type': 'application/json'
-  }
+    "User-Agent": "HerCycle STK Client/1.0",
+    Accept: "application/json",
+    "Content-Type": "application/json",
+  },
 });
 
 // ──────────────────────────────
 // Generate Access Token
 // ──────────────────────────────
 async function getAccessToken() {
-  const auth = Buffer.from(`${consumerKey}:${consumerSecret}`).toString("base64");
+  const auth = Buffer.from(`${consumerKey}:${consumerSecret}`).toString(
+    "base64",
+  );
 
   const url =
     environment === "sandbox"
@@ -214,7 +231,9 @@ async function getAccessToken() {
     });
 
     const token = response.data.access_token;
-    console.log(`Token received (first 10 chars): ${token.substring(0, 10)}...`);
+    console.log(
+      `Token received (first 10 chars): ${token.substring(0, 10)}...`,
+    );
 
     return token;
   } catch (err) {
@@ -235,7 +254,9 @@ app.post("/donate", async (req, res) => {
     let { phone, amount } = req.body;
 
     if (!phone || !amount) {
-      return res.status(400).json({ error: "Phone number and amount are required" });
+      return res
+        .status(400)
+        .json({ error: "Phone number and amount are required" });
     }
 
     // Normalize phone number
@@ -244,7 +265,9 @@ app.post("/donate", async (req, res) => {
       phone = "254" + phone.slice(1);
     }
     if (!phone.startsWith("254") || phone.length !== 12) {
-      return res.status(400).json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
+      return res
+        .status(400)
+        .json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
     }
     console.log(`Donation request: phone=${phone}, amount=${amount}`);
 
@@ -255,11 +278,15 @@ app.post("/donate", async (req, res) => {
       .replace(/[-:.TZ]/g, "")
       .slice(0, 14);
 
-    const password = Buffer.from(shortCode + passkey + timestamp).toString("base64");
+    const password = Buffer.from(shortCode + passkey + timestamp).toString(
+      "base64",
+    );
 
     const callbackUrl = `${process.env.BASE_URL}/callback`;
     if (!process.env.BASE_URL || !process.env.BASE_URL.startsWith("https://")) {
-      console.warn("WARNING: CallBackURL is not valid HTTPS – Safaricom will reject it");
+      console.warn(
+        "WARNING: CallBackURL is not valid HTTPS – Safaricom will reject it",
+      );
     }
 
     const stkData = {
@@ -276,22 +303,25 @@ app.post("/donate", async (req, res) => {
       TransactionDesc: "HerCycle Donation",
     };
 
-    console.log("Sending one-time STK Push to:", environment === "sandbox" ? "sandbox" : "production");
+    console.log(
+      "Sending one-time STK Push to:",
+      environment === "sandbox" ? "sandbox" : "production",
+    );
 
     const response = await axiosInstance.post(
       environment === "sandbox"
         ? "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
         : "https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
       stkData,
-      { headers: { Authorization: `Bearer ${token}` } }
+      { headers: { Authorization: `Bearer ${token}` } },
     );
 
     console.log("One-time STK Push success:", response.data);
 
-    res.json({ 
-      success: true, 
-      message: "STK Push initiated. Check your phone for prompt.", 
-      data: response.data 
+    res.json({
+      success: true,
+      message: "STK Push initiated. Check your phone for prompt.",
+      data: response.data,
     });
   } catch (error) {
     console.error("DONATE FULL ERROR:", error);
@@ -304,10 +334,10 @@ app.post("/donate", async (req, res) => {
       console.error("Axios setup error:", error.message);
     }
 
-    res.status(500).json({ 
-      success: false, 
-      error: "STK Push failed", 
-      details: error.message 
+    res.status(500).json({
+      success: false,
+      error: "STK Push failed",
+      details: error.message,
     });
   }
 });
@@ -320,9 +350,9 @@ app.post("/subscribe", async (req, res) => {
     let { phone, amount, tier } = req.body;
 
     if (!phone || !amount || !tier) {
-      return res.status(400).json({ 
-        success: false, 
-        error: "Phone number, amount, and subscription tier are required" 
+      return res.status(400).json({
+        success: false,
+        error: "Phone number, amount, and subscription tier are required",
       });
     }
 
@@ -330,32 +360,35 @@ app.post("/subscribe", async (req, res) => {
     const validTiers = ["gold", "silver", "bronze"];
     tier = tier.toLowerCase();
     if (!validTiers.includes(tier)) {
-      return res.status(400).json({ 
-        success: false, 
-        error: "Invalid tier. Must be gold, silver, or bronze" 
+      return res.status(400).json({
+        success: false,
+        error: "Invalid tier. Must be gold, silver, or bronze",
       });
     }
 
     // Enforce minimum amount per tier (safety check)
     const minAmounts = { gold: 5000, silver: 2000, bronze: 1000 };
     if (parseFloat(amount) < minAmounts[tier]) {
-      return res.status(400).json({ 
-        success: false, 
-        error: `Minimum amount for ${tier} tier is KSh ${minAmounts[tier]}` 
+      return res.status(400).json({
+        success: false,
+        error: `Minimum amount for ${tier} tier is KSh ${minAmounts[tier]}`,
       });
     }
 
     // Normalize phone number
-   phone = phone.replace(/\D/g, "");
+    phone = phone.replace(/\D/g, "");
     if (phone.startsWith("0")) {
       phone = "254" + phone.slice(1);
     }
     if (!phone.startsWith("254") || phone.length !== 12) {
-      return res.status(400).json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
+      return res
+        .status(400)
+        .json({ error: "Invalid phone number format. Use 2547XXXXXXXX" });
     }
 
-
-    console.log(`Subscription request: tier=${tier}, phone=${phone}, amount=${amount}`);
+    console.log(
+      `Subscription request: tier=${tier}, phone=${phone}, amount=${amount}`,
+    );
 
     const token = await getAccessToken();
 
@@ -364,7 +397,9 @@ app.post("/subscribe", async (req, res) => {
       .replace(/[-:.TZ]/g, "")
       .slice(0, 14);
 
-    const password = Buffer.from(shortCode + passkey + timestamp).toString("base64");
+    const password = Buffer.from(shortCode + passkey + timestamp).toString(
+      "base64",
+    );
 
     const callbackUrl = `${process.env.BASE_URL}/callback`;
     if (!process.env.BASE_URL || !process.env.BASE_URL.startsWith("https://")) {
@@ -385,7 +420,10 @@ app.post("/subscribe", async (req, res) => {
       TransactionDesc: `Monthly ${tier.toUpperCase()} Subscription – HerCycle`,
     };
 
-    console.log("Sending subscription STK Push to:", environment === "sandbox" ? "sandbox" : "production");
+    console.log(
+      "Sending subscription STK Push to:",
+      environment === "sandbox" ? "sandbox" : "production",
+    );
     console.log("Callback URL:", callbackUrl);
 
     const response = await axiosInstance.post(
@@ -393,17 +431,17 @@ app.post("/subscribe", async (req, res) => {
         ? "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
         : "https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
       stkData,
-      { headers: { Authorization: `Bearer ${token}` } }
+      { headers: { Authorization: `Bearer ${token}` } },
     );
 
     console.log("Subscription STK Push success:", response.data);
 
-    res.json({ 
-      success: true, 
-      message: `Monthly ${tier.toUpperCase()} subscription initiated. Check your phone for prompt.`, 
+    res.json({
+      success: true,
+      message: `Monthly ${tier.toUpperCase()} subscription initiated. Check your phone for prompt.`,
       data: response.data,
       tier,
-      amount
+      amount,
     });
   } catch (error) {
     console.error("SUBSCRIPTION FULL ERROR:", error);
@@ -416,41 +454,43 @@ app.post("/subscribe", async (req, res) => {
       console.error("Axios setup error:", error.message);
     }
 
-    res.status(500).json({ 
-      success: false, 
-      error: "Subscription STK Push failed", 
-      details: error.message 
+    res.status(500).json({
+      success: false,
+      error: "Subscription STK Push failed",
+      details: error.message,
     });
   }
 });
 
 // ====================== MPESA CALLBACK - UPDATES DATABASE ======================
 app.post("/callback", async (req, res) => {
-  console.log("✅ FULL MPESA CALLBACK RECEIVED:", JSON.stringify(req.body, null, 2));
+  console.log(
+    "✅ FULL MPESA CALLBACK RECEIVED:",
+    JSON.stringify(req.body, null, 2),
+  );
 
   try {
     const callback = req.body;
 
     // Check if transaction was successful
     if (callback.Body?.stkCallback?.ResultCode === "0") {
-      
       const items = callback.Body.stkCallback.CallbackMetadata.Item;
       const metadata = {};
 
-      items.forEach(item => {
+      items.forEach((item) => {
         metadata[item.Name] = item.Value;
       });
 
       const { Amount, PhoneNumber, AccountReference, TransactionId } = metadata;
 
       // Determine if it's a donation or subscription
-      const isSubscription = AccountReference && (
-        AccountReference.toLowerCase().includes("gold") ||
-        AccountReference.toLowerCase().includes("silver") ||
-        AccountReference.toLowerCase().includes("bronze")
-      );
+      const isSubscription =
+        AccountReference &&
+        (AccountReference.toLowerCase().includes("gold") ||
+          AccountReference.toLowerCase().includes("silver") ||
+          AccountReference.toLowerCase().includes("bronze"));
 
-      const userId = req.session?.user?.id || null;   // Optional: link to logged-in user
+      const userId = req.session?.user?.id || null; // Optional: link to logged-in user
 
       if (isSubscription) {
         // Extract tier from AccountReference
@@ -462,27 +502,24 @@ app.post("/callback", async (req, res) => {
           `INSERT INTO monthly_subscriptions 
            (user_id, tier, amount, phone, transaction_ref, status, created_at)
            VALUES (?, ?, ?, ?, ?, 'completed', NOW())`,
-          [userId, tier, Amount, PhoneNumber, TransactionId]
+          [userId, tier, Amount, PhoneNumber, TransactionId],
         );
 
         console.log(`✅ Subscription (${tier}) recorded for ${PhoneNumber}`);
-
       } else {
         // Regular Donation
         await db.query(
           `INSERT INTO one_time_donations 
            (user_id, amount, phone, transaction_ref, status, created_at)
            VALUES (?, ?, ?, ?, 'completed', NOW())`,
-          [userId, Amount, PhoneNumber, TransactionId]
+          [userId, Amount, PhoneNumber, TransactionId],
         );
 
         console.log(`✅ Donation of KSh ${Amount} recorded for ${PhoneNumber}`);
       }
-
     } else {
       console.log("❌ Transaction failed or was cancelled");
     }
-
   } catch (error) {
     console.error("❌ Error processing M-Pesa callback:", error);
   }
@@ -490,7 +527,7 @@ app.post("/callback", async (req, res) => {
   // Always acknowledge to Safaricom
   res.json({
     ResultCode: 0,
-    ResultDesc: "Accepted"
+    ResultDesc: "Accepted",
   });
 });
 // ──────────────────────────────
@@ -501,9 +538,9 @@ app.post("/api/ai-chat", async (req, res) => {
     const { message } = req.body;
 
     if (!message || typeof message !== "string" || message.trim().length < 3) {
-      return res.status(400).json({ 
-        success: false, 
-        error: "Please type a proper question" 
+      return res.status(400).json({
+        success: false,
+        error: "Please type a proper question",
       });
     }
 
@@ -514,29 +551,30 @@ app.post("/api/ai-chat", async (req, res) => {
     });
 
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",     // Fast and good quality (free tier friendly)
+      model: "openai/gpt-oss-120b", // Fast and good quality (free tier friendly)
       // model: "llama-3.1-8b-instant",     // Even faster & cheaper if you want
       messages: [
         {
           role: "system",
           content: `You are a warm, friendly, and empowering AI assistant for HerCycle — a Kenyan platform that supports menstrual health and dignity for girls and women. 
-                    Speak in simple, positive, encouraging language. Use emojis sparingly 🌸. Be helpful and respectful.`
+                    Speak in simple, positive, encouraging language. Use emojis sparingly 🌸. Be helpful and respectful.`,
         },
-        { role: "user", content: message.trim() }
+        { role: "user", content: message.trim() },
       ],
       temperature: 0.7,
       max_tokens: 400,
     });
 
-    const reply = completion.choices[0]?.message?.content?.trim() || "Sorry, I couldn't generate a response.";
+    const reply =
+      completion.choices[0]?.message?.content?.trim() ||
+      "Sorry, I couldn't generate a response.";
 
     console.log("Groq AI Response sent successfully");
 
     res.json({
       success: true,
-      reply: reply
+      reply: reply,
     });
-
   } catch (error) {
     console.error("=== GROQ ERROR ===");
     console.error("Message:", error.message);
@@ -547,7 +585,7 @@ app.post("/api/ai-chat", async (req, res) => {
 
     res.status(500).json({
       success: false,
-      error: "AI is taking a short break 🌿 Please try again in a moment."
+      error: "AI is taking a short break 🌿 Please try again in a moment.",
     });
   }
 });
