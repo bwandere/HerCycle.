@@ -69,8 +69,6 @@ router.post("/signup", async (req, res) => {
 // LOGIN
 // ──────────────────────────────
 router.post("/login", async (req, res) => {
-  console.log("Login request body:", req.body);
-
   const { identifier, password } = req.body || {};
 
   if (!identifier || !password) {
