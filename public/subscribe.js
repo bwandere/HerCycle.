@@ -4,11 +4,11 @@
 function showSubscriptionForm() {
   console.log("Subscribe button clicked!");
   const modal = document.getElementById("subscriptionModal");
-  if (modal) 
-    modal.style.display = "flex";
-    // Optional: reset selection when opening
-    document.querySelector('input[name="subscriptionTier"][value="bronze"]').checked = true;
-  
+  if (modal) modal.style.display = "flex";
+  // Optional: reset selection when opening
+  document.querySelector(
+    'input[name="subscriptionTier"][value="bronze"]',
+  ).checked = true;
 }
 
 // Close subscription modal
@@ -43,7 +43,9 @@ async function submitSubscription() {
   }
 
   let phone = phoneInput.value.trim();
-  const selectedTier = document.querySelector('input[name="subscriptionTier"]:checked');
+  const selectedTier = document.querySelector(
+    'input[name="subscriptionTier"]:checked',
+  );
 
   if (!phone) {
     showSubscriptionMessage("Please enter your phone number.", "error");
@@ -75,81 +77,115 @@ async function submitSubscription() {
   }
 
   // Validate phone format
- // Normalize phone number first (remove spaces, dashes, +, etc.)
-phone = phone.replace(/[\s\-\+]/g, "");
+  // Normalize phone number first (remove spaces, dashes, +, etc.)
+  phone = phone.replace(/[\s\-\+]/g, "");
 
-// Auto-convert common formats
-if (phone.startsWith("0")) {
-  phone = "254" + phone.slice(1);
-}
-if (phone.startsWith("7") || phone.startsWith("1")) {
-  phone = "254" + phone;
-}
+  // Auto-convert common formats
+  if (phone.startsWith("0")) {
+    phone = "254" + phone.slice(1);
+  }
+  if (phone.startsWith("7") || phone.startsWith("1")) {
+    phone = "254" + phone;
+  }
 
-// Now validate: must start with 2547 or 2541 and be exactly 12 digits
-const phoneRegex = /^(?:\+254|0|254)[17]\d{8}$/;
-if (!phoneRegex.test(phone)) {
-  showSubscriptionMessage(
-    "Phone number must be a valid Kenyan mobile number starting with 2547 or 2541 (e.g. 254712345678 or 254112345678)",
-    "error"
-  );
-  return;
-}
+  // Now validate: must start with 2547 or 2541 and be exactly 12 digits
+  const phoneRegex = /^(?:\+254|0|254)[17]\d{8}$/;
+  if (!phoneRegex.test(phone)) {
+    showSubscriptionMessage(
+      "Phone number must be a valid Kenyan mobile number starting with 2547 or 2541 (e.g. 254712345678 or 254112345678)",
+      "error",
+    );
+    return;
+  }
 
   // Disable button & show loading
   submitBtn.disabled = true;
   submitBtn.textContent = "Processing...";
-  showSubscriptionMessage("Initiating monthly subscription... Please wait.", "info");
+  showSubscriptionMessage(
+    "Initiating monthly subscription... Please wait.",
+    "info",
+  );
 
   try {
     const response = await fetch("/subscribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, amount, tier })
+      body: JSON.stringify({ phone, amount, tier }),
     });
 
     const data = await response.json();
 
-if (data.success) {
-  // Close the subscription modal first
-  closeSubscriptionForm();
+    if (data.success) {
+      closeSubscriptionForm();
+      if (!data.checkoutRequestId) {
+        showSubscriptionMessage(
+          "STK Push sent, but we couldn't track its status automatically. Check your phone, and check the Impact page shortly to confirm.",
+          "info",
+        );
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Subscribe Now";
+        return;
+      }
 
-  // Create a beautiful Thank You overlay
-  const thankYouHTML = `
-    <div style="text-align:center; padding:40px 30px; max-width:420px;">
-      <h2 style="color:#10b981; margin-bottom:15px; font-size:2rem;">✅ Thank You!</h2>
-      <p style="font-size:1.15rem; color:#e91e63; margin-bottom:20px; line-height:1.5;">
-        ${data.message || `You have successfully subscribed to the ${tier.toUpperCase()} tier!`}
-      </p>
-      <p style="color:#555; margin-bottom:25px;">
-        Check your phone for the M-Pesa prompt to complete the payment.
-      </p>
-      <p style="color:#666;">Redirecting to Impact Page...</p>
-    </div>
-  `;
+      showSubscriptionMessage(
+        "STK Push sent! Check your phone and enter your M-Pesa PIN to complete the subscription. Waiting for confirmation...",
+        "info",
+      );
 
-  // Create overlay
-  const overlay = document.createElement('div');
-  overlay.style.cssText = `
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-    background: rgba(0,0,0,0.85); display: flex; align-items: center; 
-    justify-content: center; z-index: 9999; 
-  `;
-  overlay.innerHTML = thankYouHTML;
-  document.body.appendChild(overlay);
+      pollTransactionStatus(data.checkoutRequestId, {
+        onComplete: () => {
+          closeSubscriptionForm();
+          const thankYouHTML = `
+        <div style="text-align:center; padding:40px 30px; max-width:420px;">
+          <h2 style="color:#10b981; margin-bottom:15px; font-size:2rem;">✅ Thank You!</h2>
+          <p style="font-size:1.15rem; color:#e91e63; margin-bottom:20px; line-height:1.5;">
+            Your ${tier.toUpperCase()} subscription is now active!
+          </p>
+          <p style="color:#666;">Redirecting to Impact Page...</p>
+        </div>
+      `;
+          const overlay = document.createElement("div");
+          overlay.style.cssText = `
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+        background: rgba(0,0,0,0.85); display: flex; align-items: center; 
+        justify-content: center; z-index: 9999; 
+      `;
+          overlay.innerHTML = thankYouHTML;
+          document.body.appendChild(overlay);
 
-  // Redirect to impact page after 3 seconds
-  setTimeout(() => {
-    window.location.href = "/impact.html";
-  }, 4000);
-
-} else {
-  showSubscriptionMessage(data.error || "Subscription failed. Please try again.", "error");
-}
+          setTimeout(() => {
+            window.location.href = "/impact.html";
+          }, 4000);
+        },
+        onFailed: () => {
+          showSubscriptionMessage(
+            "The payment wasn't completed -- it may have been cancelled or declined. Please try again.",
+            "error",
+          );
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Subscribe Now";
+        },
+        onTimeout: () => {
+          showSubscriptionMessage(
+            "Still waiting for confirmation. If you completed the payment on your phone, check the Impact page shortly.",
+            "info",
+          );
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Subscribe Now";
+        },
+      });
+    } else {
+      showSubscriptionMessage(
+        data.error || "Subscription failed. Please try again.",
+        "error",
+      );
+    }
   } catch (err) {
     console.error("Subscription fetch error:", err);
-    showSubscriptionMessage("Network error – please check connection and try again.", "error");
-  } finally {
+    showSubscriptionMessage(
+      "Network error – please check connection and try again.",
+      "error",
+    );
     submitBtn.disabled = false;
     submitBtn.textContent = "Subscribe Now";
   }

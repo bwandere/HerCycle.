@@ -901,3 +901,34 @@ body {
 .hamburger.active span:nth-child(3) {
   transform: rotate(-45deg) translate(5px, -5px);
 }
+/* ──────────────────────────────
+   Inline status messages for donation/subscription modals
+   ────────────────────────────── */
+.message {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.message:empty {
+  padding: 0;
+}
+
+.message.success {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #10b981;
+}
+
+.message.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #ef4444;
+}
+
+.message.info {
+  background: #fce7f3;
+  color: #9d174d;
+  border: 1px solid #e91e63;
+}
