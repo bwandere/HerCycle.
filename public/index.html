@@ -3,141 +3,200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HerCycle - Login / Sign Up</title>
+  <title>HerCycle - Welcome • Health & Community</title>
   <link rel="stylesheet" href="/auth.css">
-  
-  <style>
-    /* Password Field with Inline Toggle */
-    .password-wrapper {
-      position: relative;
-      width: 100%;
-      margin-bottom: 8px;
-  
-    }
-    .password-wrapper input {
-  width: 80%;
-  padding-right: 50px !important;   /* More space for the icon */
-  box-sizing: border-box;
-}
-
-    .toggle-password {
-      position: absolute;
-      right: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      font-size: 1.35rem;
-      cursor: pointer;
-      color: #555;
-      padding: 0;
-      /* display: flex;
-      align-items: center;
-      justify-content: center; */
-      z-index: 10;
-      user-select: none;
-    }
-
-    .toggle-password:hover {
-      color: #333;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 <body>
 
-  <!-- Signup Form -->
-  <section id="register-form" class="register" style="display: none;">
-    <h1>Create an Account</h1>
-    
-    <form id="signupForm" autocomplete="on">
-      <label for="fullName">Full Name</label><br>
-      <input type="text" name="fullName" id="fullName" required><br>
+  <div class="auth-page-wrapper">
+    <!-- Brand Header -->
+    <div class="auth-brand">
+      <div class="auth-brand-badge">
+        <span class="auth-brand-logo-icon">🌸</span>
+        <span>Empowering Women's Health</span>
+      </div>
+      <h2>HerCycle</h2>
+      <p>Intelligent cycle tracking & supportive community</p>
+    </div>
 
-      <label for="email">Email Address</label><br> 
-      <input type="email" name="email" id="email" required><br> 
+    <!-- Segmented Tab Switcher -->
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" class="auth-tab-btn active" id="tabSignIn" onclick="switchToLogin()">Sign In</button>
+      <button type="button" class="auth-tab-btn" id="tabSignUp" onclick="switchToRegister()">Sign Up</button>
+    </div>
 
-      <label for="username">Username</label><br>
-      <input type="text" name="username" id="username" required><br>
+    <!-- Login Form -->
+    <section id="login-form" class="auth-card register">
+      <h1>Welcome Back</h1>
+      <p class="auth-card-subtitle">Log in to view your cycle and wellness companion</p>
+      
+      <form id="loginForm" autocomplete="on">
+        <div>
+          <label for="identifier">Username or Email</label>
+          <input type="text" name="identifier" id="identifier" placeholder="e.g. sarah or sarah@example.com" required>
+        </div>
 
-      <label for="signup-password">Password</label><br>
-      <div class="password-wrapper">
-        <input type="password" name="password" id="signup-password" required>
-        <span class="toggle-password" onclick="togglePassword('signup-password')">👁</span>
-      </div><br>
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;">
+            <label for="login-password" style="margin-bottom: 0 !important;">Password</label>
+            <a href="#" onclick="showForgotPassword(); return false;" class="forgot-link" style="font-size: 0.82rem; color: hsl(var(--primary)); text-decoration: none;">Forgot Password?</a>
+          </div>
+          <div class="password-wrapper">
+            <input type="password" name="password" id="login-password" placeholder="Enter your password" required>
+            <span class="toggle-password" onclick="togglePassword('login-password')">👁</span>
+          </div>
+        </div>
 
-      <label for="signup-confirm">Confirm Password</label><br>
-      <div class="password-wrapper">
-        <input type="password" name="confirmPassword" id="signup-confirm" required>
-        <span class="toggle-password" onclick="togglePassword('signup-confirm')">👁</span>
-      </div><br>
+        <button type="submit">Sign In to HerCycle</button>
+      </form>
 
-      <div id="password-feedback"></div>
-      <button type="submit">Sign Up</button>
-    </form>
+      <div id="login-message" class="message"></div>
 
-    <div id="signup-message" class="message"></div>
-    <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
-  </section>
+      <p class="auth-switch-text">
+        Don't have an account yet? <a href="#" onclick="showRegister(); return false;">Create one free</a>
+      </p>
+    </section>
 
-  <!-- Login Form -->
-  <section id="login-form" class="register">
-    <h1>Login to HerCycle</h1>
-    
-    <form id="loginForm" autocomplete="on">
-      <label for="identifier">Username or Email</label><br>
-      <input type="text" name="identifier" id="identifier" required><br>
+    <!-- Signup Form -->
+    <section id="register-form" class="auth-card register" style="display: none;">
+      <h1>Join HerCycle</h1>
+      <p class="auth-card-subtitle">Your safe space for cycle tracking and community care</p>
+      
+      <form id="signupForm" autocomplete="on">
+        <div>
+          <label for="fullName">Full Name</label>
+          <input type="text" name="fullName" id="fullName" placeholder="e.g. Sarah Kimani" required>
+        </div>
 
-      <label for="login-password">Password</label><br>
-      <div class="password-wrapper">
-        <input type="password" name="password" id="login-password" required>
-        <span class="toggle-password" onclick="togglePassword('login-password')">👁</span>
-      </div><br>
+        <div>
+          <label for="email">Email Address</label>
+          <input type="email" name="email" id="email" placeholder="e.g. sarah@example.com" required>
+        </div>
 
-      <button type="submit">Login</button>
-    </form>
+        <div>
+          <label for="username">Username</label>
+          <input type="text" name="username" id="username" placeholder="Choose a username" required>
+        </div>
 
-    <div id="login-message" class="message"></div>
+        <div>
+          <label for="signup-password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" name="password" id="signup-password" placeholder="Min. 8 chars with mixed cases & symbol" required>
+            <span class="toggle-password" onclick="togglePassword('signup-password')">👁</span>
+          </div>
+        </div>
 
-    <p style="text-align: center; margin-top: 10px;">
-      <a href="#" onclick="showForgotPassword()" style="color: var(--primary); text-decoration: none;">Forgot Password?</a>
-    </p>
+        <div>
+          <label for="signup-confirm">Confirm Password</label>
+          <div class="password-wrapper">
+            <input type="password" name="confirmPassword" id="signup-confirm" placeholder="Repeat your password" required>
+            <span class="toggle-password" onclick="togglePassword('signup-confirm')">👁</span>
+          </div>
+        </div>
 
-    <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
-  </section>
+        <div id="password-feedback"></div>
 
-  <!-- Forgot Password Section -->
-  <section id="forgot-form" class="register" style="display: none;">
-    <h1>Reset Password</h1>
-    <p style="text-align: center; color: var(--text-muted); margin-bottom: 1.5rem;">
-      Enter your email address and we'll send you a link to reset your password.
-    </p>
-    
-    <form id="forgotForm">
-      <label for="reset-email">Email Address</label><br>
-      <input type="email" name="email" id="reset-email" required><br>
-      <button type="submit">Send Reset Link</button>
-    </form>
+        <button type="submit">Create Your Account</button>
+      </form>
 
-    <div id="forgot-message" class="message"></div>
-    <p style="text-align: center; margin-top: 15px;">
-      <a href="#" onclick="showLogin()">Back to Login</a>
-    </p>
-  </section>
+      <div id="signup-message" class="message"></div>
+
+      <p class="auth-switch-text">
+        Already have an account? <a href="#" onclick="showLogin(); return false;">Sign in here</a>
+      </p>
+    </section>
+
+    <!-- Forgot Password Section -->
+    <section id="forgot-form" class="auth-card register" style="display: none;">
+      <h1>Reset Password</h1>
+      <p class="auth-card-subtitle">
+        Enter your registered email and we'll send you a secure link to reset your password.
+      </p>
+      
+      <form id="forgotForm">
+        <div>
+          <label for="reset-email">Email Address</label>
+          <input type="email" name="email" id="reset-email" placeholder="name@example.com" required>
+        </div>
+        <button type="submit">Send Reset Link</button>
+      </form>
+
+      <div id="forgot-message" class="message"></div>
+
+      <p class="auth-switch-text">
+        Remembered your password? <a href="#" onclick="showLogin(); return false;">Back to Login</a>
+      </p>
+    </section>
+  </div>
 
   <script src="/auth.js"></script>
 
-  <!-- Password Toggle Script -->
+  <!-- Synchronize Tab Switcher with auth functions -->
   <script>
+    function updateTabs(activeTab) {
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabSignUp = document.getElementById('tabSignUp');
+      const tabsWrap = document.getElementById('authTabs');
+      
+      if (activeTab === 'forgot') {
+        if (tabsWrap) tabsWrap.style.display = 'none';
+        return;
+      }
+      
+      if (tabsWrap) tabsWrap.style.display = 'grid';
+      if (tabSignIn && tabSignUp) {
+        if (activeTab === 'login') {
+          tabSignIn.classList.add('active');
+          tabSignUp.classList.remove('active');
+        } else {
+          tabSignIn.classList.remove('active');
+          tabSignUp.classList.add('active');
+        }
+      }
+    }
+
+    function switchToLogin() {
+      showLogin();
+      updateTabs('login');
+    }
+
+    function switchToRegister() {
+      showRegister();
+      updateTabs('register');
+    }
+
+    // Hook existing auth.js functions so bottom links also update tabs
+    const origShowLogin = window.showLogin;
+    window.showLogin = function() {
+      if (origShowLogin) origShowLogin();
+      updateTabs('login');
+    };
+
+    const origShowRegister = window.showRegister;
+    window.showRegister = function() {
+      if (origShowRegister) origShowRegister();
+      updateTabs('register');
+    };
+
+    const origShowForgot = window.showForgotPassword;
+    window.showForgotPassword = function() {
+      if (origShowForgot) origShowForgot();
+      updateTabs('forgot');
+    };
+
     function togglePassword(fieldId) {
       const passwordField = document.getElementById(fieldId);
+      if (!passwordField) return;
       const toggleBtn = passwordField.parentElement.querySelector('.toggle-password');
 
       if (passwordField.type === "password") {
         passwordField.type = "text";
-        toggleBtn.textContent = "🙈";
+        if (toggleBtn) toggleBtn.textContent = "🙈";
       } else {
         passwordField.type = "password";
-        toggleBtn.textContent = "👁";
+        if (toggleBtn) toggleBtn.textContent = "👁";
       }
     }
   </script>

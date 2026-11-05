@@ -87,11 +87,11 @@ app.use(
 // Serve login/signup page
 // ──────────────────────────────
 app.get("/auth", (req, res) => {
-  res.sendFile(path.join(__dirname, "views", "index.html"));
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 // Serve admin page
 app.get("/admin", (req, res) => {
-  res.sendFile(path.join(__dirname, "views", "admin.html"));
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
 // ──────────────────────────────
