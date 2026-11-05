@@ -3,75 +3,153 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HerCycle</title>
+    <title>HerCycle • Health, Wellness & Community</title>
     <link rel="stylesheet" href="/app.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   </head>
   <body>
-    <!-- Hero Section -->
+    <!-- Main Header & Navigation -->
     <header>
       <nav>
         <div class="nav-container">
-          <!-- Logo -->
-          <div class="nav1">
-            <a href="/dash.html"><img src="/Images/logo3.png" alt="logo" /></a>
-          </div>
+          <!-- Brand Logo -->
+          <a href="/dash.html" class="nav-brand">
+            <span class="nav-brand-icon">🌸</span>
+            <div class="nav-brand-text">
+              <span class="nav-brand-title">HerCycle</span>
+              <span class="nav-brand-subtitle">Health & Community</span>
+            </div>
+          </a>
 
           <!-- Menu Links -->
-          <div class="nav2" id="nav-menu">
-            <a href="#education">Education</a>
+          <div class="nav-links" id="nav-menu">
             <a href="#calendar-tracker">Cycle Tracker</a>
+            <a href="#education">Education Hub</a>
             <a href="#forum">Community</a>
 
             <div class="dropdown">
-              <button class="dropbtn">Donations ▼</button>
+              <button class="dropbtn">Donations ▾</button>
               <div class="dropdown-content">
-                <a href="#donations">One-Time Donation</a>
-                <a href="#donations">Monthly Subscription</a>
-                <a href="/impact.html">Donation Impact</a>
+                <a href="#donations" onclick="donate()">One-Time Donation</a>
+                <a href="#donations" onclick="subscribe()">Monthly Supporter</a>
+                <a href="/impact.html">Our Impact</a>
               </div>
             </div>
 
             <a href="#footer-contact">Contact</a>
           </div>
 
-          <!-- Auth Buttons -->
-          <div class="nav3">
-            <a class="buttons1" href="/auth/logout">Log out</a>
-            <a class="buttons" href="http://localhost:3000">Get Started</a>
+          <!-- Auth Actions -->
+          <div class="nav-actions nav3">
+            <a class="btn btn-ghost btn-sm" href="/auth/logout">Log out</a>
+            <a class="btn btn-hero btn-sm" href="#calendar-tracker">Track Cycle</a>
           </div>
 
-          <!-- Hamburger Menu Icon -->
-          <div class="hamburger" id="hamburger">
+          <!-- Mobile Hamburger -->
+          <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu">
             <span></span>
             <span></span>
             <span></span>
-          </div>
+          </button>
         </div>
       </nav>
     </header>
-    <section class="hero">
-      <img src="/Images/heartlogo.png" alt="heartlogo" />
-      <h1>Empowering Young Women, One Cycle at a Time</h1>
-      <p>Track your health, learn, and connect with a supportive community.</p>
-      <div class="button-group">
-        <a class="buttons" href="http://localhost:3000">Get Started</a>
-        <a class="buttons1" href="#calendar-tracker">Start tracking</a>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Left Column: Empathetic Copy -->
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span>🌸</span>
+              <span>Empowering Women's Health & Dignity</span>
+            </div>
+
+            <h1>
+              Track Your <span class="gradient-text-primary">Wellness</span>,<br />
+              Support Your <span class="gradient-text-secondary">Community</span>
+            </h1>
+
+            <p>
+              Beyond cycle tracking — HerCycle combines intelligent health monitoring
+              with community-driven impact, helping you manage your reproductive wellness
+              while providing sanitary towels to young women across Kenya.
+            </p>
+
+            <div class="hero-cta">
+              <a class="btn btn-hero" href="#calendar-tracker">Start Tracking Free</a>
+              <a class="btn btn-outline" href="#education">Explore Education</a>
+              <a class="btn btn-secondary" href="#donations">Support Mission</a>
+            </div>
+
+            <!-- Stats strip -->
+            <div class="hero-stats">
+              <div class="stat-item">
+                <h3 style="color: hsl(var(--primary));">10K+</h3>
+                <p>Active Women</p>
+              </div>
+              <div class="stat-item">
+                <h3 style="color: hsl(var(--secondary-foreground));">5,200+</h3>
+                <p>Pads Donated</p>
+              </div>
+              <div class="stat-item">
+                <h3 style="color: hsl(var(--accent-foreground));">50+</h3>
+                <p>Schools Reached</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Wellness Card -->
+          <div class="hero-preview-wrap">
+            <div class="hero-preview-card">
+              <div class="preview-card-header">
+                <div class="preview-card-phase">
+                  <span class="phase-dot"></span>
+                  <span style="font-weight: 700; font-size: 0.95rem;">Current Phase</span>
+                </div>
+                <span class="badge badge-fertile">Ovulation Window</span>
+              </div>
+
+              <div class="preview-card-ring-wrap">
+                <div class="preview-day-big">Day 14</div>
+                <div class="preview-day-label">Next period predicted in 14 days</div>
+              </div>
+
+              <div style="margin-top: 1.25rem;">
+                <div style="font-size: 0.85rem; font-weight: 700; color: hsl(var(--muted-foreground)); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  Daily Wellness Status
+                </div>
+                <div class="preview-tags-row">
+                  <span class="badge badge-primary">Mood: Energized 🌸</span>
+                  <span class="badge badge-secondary">Hydration: Optimal 💧</span>
+                  <span class="badge badge-accent">Nutrition: Iron-Rich 🥗</span>
+                </div>
+                <p style="font-size: 0.88rem; color: hsl(var(--muted-foreground)); margin-top: 0.85rem; line-height: 1.5;">
+                  Estrogen peaks today! Great time for creative tasks, movement, and gentle stretching.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
+
     <!-- Education Hub -->
     <section id="education" class="education">
       <div class="container">
         <div class="education-header">
           <h2 class="section-title">Education Hub</h2>
           <p class="section-subtitle">
-            Empowering you with knowledge for every stage of your journey.
+            Medically reviewed guides and resources empowering you at every stage of your reproductive journey.
           </p>
 
           <div class="search-wrapper">
             <input
               type="text"
               id="searchInput"
-              placeholder="Search topics (e.g., Nutrition, Safety)..."
+              placeholder="Search topics (e.g., Nutrition, Safety, Pain relief)..."
               class="search-bar"
             />
             <i class="search-icon">🔍</i>
@@ -79,7 +157,7 @@
         </div>
 
         <div id="categoryFilters" class="category-filters">
-          <button class="filter-btn active" data-category="all">All</button>
+          <button class="filter-btn active" data-category="all">All Topics</button>
           <button class="filter-btn" data-category="Health">Health</button>
           <button class="filter-btn" data-category="Wellness">Wellness</button>
           <button class="filter-btn" data-category="Safety">Safety</button>
@@ -88,16 +166,20 @@
         <div id="articlesContainer" class="education-grid"></div>
       </div>
     </section>
+
     <!-- Cycle Tracker -->
     <section id="calendar-tracker" class="tracker calendar-tracker">
       <div class="container">
-        <h2 class="section-title">Cycle Tracker</h2>
+        <h2 class="section-title">Smart Cycle Tracker</h2>
+        <p class="section-subtitle">
+          Input your cycle details to predict period dates, ovulation windows, and fertile phases with privacy.
+        </p>
 
         <div class="tracker-card">
           <form id="calendarTrackerForm" class="tracker-form">
             <div class="row">
               <div class="col">
-                <label for="ctStart">Last Start Date</label>
+                <label for="ctStart">Last Period Start Date</label>
                 <input type="date" id="ctStart" required />
               </div>
               <div class="col">
@@ -124,7 +206,7 @@
               </div>
             </div>
 
-            <div style="text-align: center; margin-top: 20px">
+            <div style="text-align: center; margin-top: 1.75rem;">
               <button type="submit" class="btn-submit">Save Cycle Entry</button>
             </div>
           </form>
@@ -132,36 +214,36 @@
           <!-- Calendar Output -->
           <div id="calendarOutput" class="calendar-output">
             <div class="calendar-nav">
-              <button id="prevMonth" class="nav-btn">&lsaquo;</button>
+              <button id="prevMonth" class="nav-btn" aria-label="Previous Month">&lsaquo;</button>
               <h3 id="currentMonthDisplay">Month Year</h3>
-              <button id="nextMonth" class="nav-btn">&rsaquo;</button>
+              <button id="nextMonth" class="nav-btn" aria-label="Next Month">&rsaquo;</button>
             </div>
 
             <div id="singleMonthWrap" class="months-wrap"></div>
 
             <div class="legend">
-              <span class="legend-item"
-                ><span class="legend-dot period"></span> Period</span
-              >
-              <span class="legend-item"
-                ><span class="legend-dot fertile"></span> Fertile</span
-              >
-              <span class="legend-item"
-                ><span class="legend-dot ovulation"></span> Ovulation</span
-              >
+              <span class="legend-item">
+                <span class="legend-dot period"></span> Menstrual Period
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot fertile"></span> Fertile Window
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot ovulation"></span> Ovulation Day
+              </span>
             </div>
           </div>
         </div>
       </div>
     </section>
+
     <!-- Community Section -->
     <section id="forum" class="modern-forum">
       <div class="container">
         <div class="forum-header">
-          <h1 class="forum-title">💬 Community Forum</h1>
-          <p class="forum-subtitle">
-            A safe space for young women to share experiences, ask questions,
-            and support each other on reproductive health.
+          <h2 class="section-title">💬 Community Circle</h2>
+          <p class="section-subtitle">
+            A safe, supportive space for women and girls to ask questions, share experiences, and lift each other up.
           </p>
         </div>
 
@@ -169,11 +251,11 @@
         <div class="new-post-card">
           <div class="composer-header">
             <span class="composer-avatar">🌸</span>
-            <span class="composer-name">Share your thoughts...</span>
+            <span class="composer-name">Share with the HerCycle sisterhood</span>
           </div>
           <textarea
             id="postContent"
-            placeholder="What’s on your mind today? Experiences with periods, contraception, emotional support..."
+            placeholder="What’s on your mind today? Ask about symptom management, wellness tips, or share your story..."
             rows="4"
           ></textarea>
 
@@ -187,175 +269,178 @@
       </div>
     </section>
 
-    <!-- Donations -->
-    <!-- Donations -->
+    <!-- Donations & Subscriptions -->
     <section id="donations" class="donations">
       <div class="container">
-        <h2 class="section-title">Support Our Mission</h2>
+        <h2 class="section-title">Support Our Community Mission</h2>
         <p class="section-subtitle">
-          Your contribution helps us continue educating and empowering young
-          women.
+          Period poverty forces thousands of Kenyan girls to miss up to 20% of the school year. Your gift delivers dignity, sanitary supplies, and health education directly to those who need it most.
         </p>
 
         <div class="donation-options">
           <div class="donation-card">
-            <h3>💖 One-Time Donation</h3>
-            <p>Support with a one-time gift.</p>
-            <button class="btn-primary" onclick="donate()">Donate Now</button>
+            <div>
+              <div class="donation-card-icon">💖</div>
+              <h3>One-Time Contribution</h3>
+              <p>
+                A single gift provides sanitary pads and menstrual hygiene education to school-going girls via instant M-Pesa.
+              </p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="donate()">Donate via M-Pesa</button>
+            </div>
           </div>
 
           <div class="donation-card">
-            <h3>🌱 Monthly Donation</h3>
-            <p>Join our mission with a recurring monthly contribution.</p>
-            <button class="btn-primary" onclick="subscribe()">Subscribe</button>
+            <div>
+              <div class="donation-card-icon">🌱</div>
+              <h3>Monthly Supporter</h3>
+              <p>
+                Join our circle of recurring supporters (Bronze, Silver, or Gold) to ensure steady menstrual kits each month.
+              </p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="subscribe()">Become a Monthly Supporter</button>
+            </div>
           </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 2.5rem;">
+          <a href="/impact.html" class="read-more" style="font-size: 1rem;">
+            Explore our verified school drives and real-world impact ➔
+          </a>
         </div>
       </div>
 
-      <!-- Donation Form Modal (hidden by default) -->
-      <!-- Hidden Modal Form -->
-      <div
-        id="donationModal"
-        style="
-          display: none;
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: rgba(0, 0, 0, 0.5);
-          justify-content: center;
-          align-items: center;
-          z-index: 1000;
-        "
-      >
-        <div
-          style="
-            background: #fff;
-            padding: 20px;
-            border-radius: 10px;
-            max-width: 400px;
-            width: 90%;
-          "
-        >
-          <h3>💖 Make a Donation</h3>
-          <form id="donationForm">
-            <label for="donorPhone">Phone Number:</label><br />
-            <input
-              type="tel"
-              id="donorPhone"
-              name="phone"
-              placeholder="07XXXXXXXX"
-              required
-              style="width: 100%; padding: 8px; margin-bottom: 10px"
-            /><br />
+      <!-- One-Time Donation Modal -->
+      <div id="donationModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+            <h3>💖 Make an M-Pesa Donation</h3>
+            <button type="button" onclick="closeDonationForm()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: hsl(var(--muted-foreground)); line-height: 1;">×</button>
+          </div>
+          <p>An STK push will be sent to your phone to confirm payment securely.</p>
 
-            <label for="donationAmount">Amount (KES):</label><br />
-            <input
-              type="number"
-              id="donationAmount"
-              name="amount"
-              placeholder="minimum KES 50"
-              required
-              style="width: 100%; padding: 8px; margin-bottom: 10px"
-            /><br />
+          <form id="donationForm" onsubmit="return false;">
+            <div class="form-group">
+              <label for="donorPhone" class="form-label">M-Pesa Phone Number</label>
+              <input
+                type="tel"
+                id="donorPhone"
+                name="phone"
+                class="form-input"
+                placeholder="07XXXXXXXX or 01XXXXXXXX"
+                required
+              />
+            </div>
 
-            <div style="text-align: right">
-              <button
-                type="button"
-                onclick="submitDonation()"
-                class="btn-primary"
-                id="donateSubmitBtn"
-              >
-                Donate
-              </button>
+            <div class="form-group">
+              <label for="donationAmount" class="form-label">Amount (KES)</label>
+              <input
+                type="number"
+                id="donationAmount"
+                name="amount"
+                class="form-input"
+                placeholder="e.g. 500 (provides 10 pads)"
+                min="50"
+                required
+              />
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
               <button
                 type="button"
                 onclick="closeDonationForm()"
-                style="margin-left: 10px"
+                class="btn btn-ghost"
               >
                 Cancel
               </button>
+              <button
+                type="button"
+                onclick="submitDonation()"
+                class="btn btn-primary"
+                id="donateSubmitBtn"
+              >
+                Donate Now
+              </button>
             </div>
           </form>
+
+          <!-- Status message area -->
+          <div id="donationMessage" class="message" style="margin-top: 1rem;"></div>
         </div>
       </div>
-      <!-- Subscription Modal – hidden by default -->
-      <div
-        id="subscriptionModal"
-        style="
-          display: none;
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: rgba(0, 0, 0, 0.5);
-          justify-content: center;
-          align-items: center;
-          z-index: 1000;
-        "
-      >
-        <div
-          style="
-            background: #fff;
-            padding: 20px;
-            border-radius: 10px;
-            max-width: 400px;
-            width: 90%;
-          "
-        >
-          <h3>🌟 Become a Monthly Supporter</h3>
-          <p>Choose your tier and support HerCycle every month</p>
 
-          <form id="subscriptionForm">
+      <!-- Monthly Subscription Modal -->
+      <div id="subscriptionModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+            <h3>🌟 Monthly Supporter Circle</h3>
+            <button type="button" onclick="closeSubscriptionForm()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: hsl(var(--muted-foreground)); line-height: 1;">×</button>
+          </div>
+          <p>Choose your monthly support tier to sustain ongoing school kits.</p>
+
+          <form id="subscriptionForm" onsubmit="return false;">
             <!-- Tier selection -->
-            <div style="margin-bottom: 15px">
-              <label style="display: block; margin-bottom: 8px">
+            <div style="margin-bottom: 1.25rem;">
+              <label class="tier-option">
                 <input
                   type="radio"
                   name="subscriptionTier"
                   value="gold"
                   checked
                 />
-                <strong>Gold</strong> – KSh 5,000 / month
+                <div>
+                  <strong>Gold Supporter</strong>
+                  <div style="font-size: 0.84rem; color: hsl(var(--muted-foreground));">KSh 5,000 / month • Supplies an entire classroom</div>
+                </div>
               </label>
-              <label style="display: block; margin-bottom: 8px">
+
+              <label class="tier-option">
                 <input type="radio" name="subscriptionTier" value="silver" />
-                <strong>Silver</strong> – KSh 2,000 / month
+                <div>
+                  <strong>Silver Supporter</strong>
+                  <div style="font-size: 0.84rem; color: hsl(var(--muted-foreground));">KSh 2,000 / month • Supplies 4 girls for a full term</div>
+                </div>
               </label>
-              <label style="display: block; margin-bottom: 8px">
+
+              <label class="tier-option">
                 <input type="radio" name="subscriptionTier" value="bronze" />
-                <strong>Bronze</strong> – KSh 1,000 / month
+                <div>
+                  <strong>Bronze Supporter</strong>
+                  <div style="font-size: 0.84rem; color: hsl(var(--muted-foreground));">KSh 1,000 / month • Supplies 2 girls every month</div>
+                </div>
               </label>
             </div>
 
             <!-- Phone input -->
-            <label for="subscriberPhone">Phone Number:</label><br />
-            <input
-              type="tel"
-              id="subscriberPhone"
-              placeholder="2547XXXXXXXX"
-              required
-              style="width: 100%; padding: 8px; margin-bottom: 15px"
-            />
+            <div class="form-group">
+              <label for="subscriberPhone" class="form-label">M-Pesa Phone Number</label>
+              <input
+                type="tel"
+                id="subscriberPhone"
+                class="form-input"
+                placeholder="07XXXXXXXX or 01XXXXXXXX"
+                required
+              />
+            </div>
 
             <!-- Buttons -->
-            <div style="text-align: right">
-              <button
-                type="button"
-                onclick="submitSubscription()"
-                class="btn-primary"
-                id="subscribeSubmitBtn"
-              >
-                Subscribe Now
-              </button>
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
               <button
                 type="button"
                 onclick="closeSubscriptionForm()"
-                style="margin-left: 10px"
+                class="btn btn-ghost"
               >
                 Cancel
+              </button>
+              <button
+                type="button"
+                onclick="submitSubscription()"
+                class="btn btn-primary"
+                id="subscribeSubmitBtn"
+              >
+                Confirm Support
               </button>
             </div>
           </form>
@@ -364,7 +449,7 @@
           <div
             id="subscriptionMessage"
             class="message"
-            style="margin-top: 15px; min-height: 24px"
+            style="margin-top: 1rem;"
           ></div>
         </div>
       </div>
@@ -374,227 +459,138 @@
     <footer class="footer">
       <div class="container footer-grid">
         <div class="footer-about">
-          <h3>HerCycle</h3>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+            <span style="font-size: 1.5rem;">🌸</span>
+            <span style="font-size: 1.35rem; font-weight: 800; color: hsl(var(--foreground));">HerCycle</span>
+          </div>
           <p>
-            Empowering young women through education, cycle tracking, and
-            community support.
+            Empowering young women across Kenya through intelligent cycle tracking, reproductive health education, and community-driven menstrual product donations.
           </p>
         </div>
 
         <div class="footer-links">
-          <h4>Quick Links</h4>
+          <h4>Navigation</h4>
           <ul>
             <li><a href="#hero">Home</a></li>
-            <li><a href="#education">Education Hub</a></li>
             <li><a href="#calendar-tracker">Cycle Tracker</a></li>
-            <li><a href="#forum">Forum</a></li>
-            <li><a href="#donations">Donations</a></li>
+            <li><a href="#education">Education Hub</a></li>
+            <li><a href="#forum">Community Forum</a></li>
+            <li><a href="/impact.html">Our Impact</a></li>
           </ul>
         </div>
 
         <div id="footer-contact">
-          <h4>Contact</h4>
-          <p>
-            Email: <a href="mailto:lofykings85@gmail.com">info@hercycle.org</a>
-          </p>
+          <h4>Contact & Location</h4>
+          <p>Email: <a href="mailto:info@hercycle.org">info@hercycle.org</a></p>
           <p>Phone: +254 720 069 238</p>
           <p>Nairobi, Kenya</p>
         </div>
 
         <div class="footer-social">
-          <h4>Follow Us</h4>
+          <h4>Connect</h4>
           <div class="social-icons">
-            <a href="#"
-              ><ion-icon class="social-icons" name="logo-instagram"></ion-icon
-            ></a>
-            <a href="#"
-              ><ion-icon class="social-icons" name="logo-facebook"></ion-icon
-            ></a>
-            <a href="#"
-              ><ion-icon class="social-icons" name="logo-whatsapp"></ion-icon
-            ></a>
-            <a href="#"
-              ><ion-icon class="social-icons" name="logo-linkedin"></ion-icon
-            ></a>
+            <a href="#" aria-label="Instagram"><ion-icon name="logo-instagram"></ion-icon></a>
+            <a href="#" aria-label="Facebook"><ion-icon name="logo-facebook"></ion-icon></a>
+            <a href="#" aria-label="WhatsApp"><ion-icon name="logo-whatsapp"></ion-icon></a>
+            <a href="#" aria-label="LinkedIn"><ion-icon name="logo-linkedin"></ion-icon></a>
           </div>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <p>&copy; 2025 HerCycle. All rights reserved.</p>
+        <div class="container">
+          <p>&copy; 2026 HerCycle. Crafted with compassion for women's dignity. All rights reserved.</p>
+        </div>
       </div>
     </footer>
-    <!-- Floating AI Chat Bubble -->
-    <div
-      id="aiChatBubble"
-      style="
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        width: 60px;
-        height: 60px;
-        background: var(--primary);
-        border-radius: 50%;
-        box-shadow: 0 6px 20px rgba(216, 30, 91, 0.3);
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        z-index: 1000;
-        transition: all 0.3s;
-      "
-    >
-      <ion-icon name="chatbox-ellipses" style="font-size: 28px"></ion-icon>
+
+    <!-- Floating AI Wellness Companion -->
+    <div id="aiChatBubble" title="Chat with HerCycle Wellness Companion">
+      <span style="font-size: 1.6rem;">🌸</span>
     </div>
 
-    <!-- AI Chat Window (hidden by default) -->
-    <div
-      id="aiChatWindow"
-      style="
-        position: fixed;
-        bottom: 90px;
-        right: 20px;
-        width: 340px;
-        height: 480px;
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-        display: none;
-        flex-direction: column;
-        overflow: hidden;
-        z-index: 1000;
-        border: 1px solid #ddd;
-      "
-    >
+    <!-- AI Chat Window -->
+    <div id="aiChatWindow">
       <!-- Header -->
-      <div
-        style="
-          background: var(--primary);
-          color: white;
-          padding: 1rem;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        "
-      >
-        <h3 style="margin: 0; color: rgb(229, 105, 146)">
-          HerCycle AI Assistant 🌸
-        </h3>
-        <button
-          id="closeAiChat"
-          style="
-            background: none;
-            border: none;
-            color: rgb(229, 105, 146);
-            font-size: 1.5rem;
-            cursor: pointer;
-          "
-        >
-          ×
-        </button>
+      <div class="ai-header">
+        <div class="ai-header-left">
+          <div class="ai-header-avatar">🌸</div>
+          <div>
+            <h3>HerCycle Companion</h3>
+            <p>Empathetic wellness guidance</p>
+          </div>
+        </div>
+        <button id="closeAiChat" aria-label="Close chat window">×</button>
       </div>
 
       <!-- Messages Area -->
-      <div
-        id="aiMessages"
-        style="flex: 1; padding: 1rem; overflow-y: auto; background: #f9f9f9"
-      >
-        <!-- Messages will be added here -->
+      <div id="aiMessages">
+        <div class="ai-msg-bot">
+          Hello! 🌸 I'm your HerCycle wellness companion. You can ask me anything about your cycle, managing cramps, nutrition, or reproductive health in a safe, caring space.
+        </div>
       </div>
 
       <!-- Input Area -->
-      <div
-        style="
-          display: flex;
-          padding: 1rem;
-          border-top: 1px solid #eee;
-          background: white;
-        "
-      >
+      <div class="ai-input-bar">
         <input
           type="text"
           id="aiUserInput"
-          placeholder="Ask anything..."
-          style="
-            flex: 1;
-            padding: 0.8rem 1rem;
-            border: 1px solid #ddd;
-            border-radius: 999px;
-            outline: none;
-            margin-right: 0.5rem;
-          "
+          placeholder="Ask a question gently..."
         />
-        <button
-          id="aiSend"
-          style="
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 999px;
-            padding: 0.8rem 1.2rem;
-            cursor: pointer;
-          "
-        >
-          Send
-        </button>
+        <button id="aiSend">Send</button>
       </div>
     </div>
 
+    <!-- AI Companion Script -->
     <script>
-      // Floating bubble toggle
+      // Toggle floating chat window
       document.getElementById("aiChatBubble")?.addEventListener("click", () => {
-        const window = document.getElementById("aiChatWindow");
-        window.style.display =
-          window.style.display === "flex" ? "none" : "flex";
+        const chatWin = document.getElementById("aiChatWindow");
+        if (chatWin) {
+          const isVisible = chatWin.style.display === "flex";
+          chatWin.style.display = isVisible ? "none" : "flex";
+          if (!isVisible) {
+            document.getElementById("aiUserInput")?.focus();
+          }
+        }
       });
 
       // Close button
       document.getElementById("closeAiChat")?.addEventListener("click", () => {
-        document.getElementById("aiChatWindow").style.display = "none";
+        const chatWin = document.getElementById("aiChatWindow");
+        if (chatWin) chatWin.style.display = "none";
       });
 
       // Send message
-      document
-        .getElementById("aiSend")
-        ?.addEventListener("click", sendAiMessage);
-      document
-        .getElementById("aiUserInput")
-        ?.addEventListener("keypress", (e) => {
-          if (e.key === "Enter") sendAiMessage();
-        });
+      document.getElementById("aiSend")?.addEventListener("click", sendAiMessage);
+      document.getElementById("aiUserInput")?.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendAiMessage();
+      });
 
       async function sendAiMessage() {
         const input = document.getElementById("aiUserInput");
         const messagesDiv = document.getElementById("aiMessages");
-        const message = input.value.trim();
+        if (!input || !messagesDiv) return;
 
+        const message = input.value.trim();
         if (!message) return;
 
-        // Show user message
-        messagesDiv.innerHTML += `
-      <div style="text-align:right; margin: 0.8rem 0;">
-        <div style="
-          display: inline-block;
-          background: var(--primary-light);
-          color: white;
-          padding: 0.8rem 1.2rem;
-          border-radius: 18px 18px 0 18px;
-          max-width: 80%;
-        ">${message}</div>
-      </div>
-    `;
+        // User speech bubble
+        const userDiv = document.createElement("div");
+        userDiv.className = "ai-msg-user";
+        userDiv.textContent = message;
+        messagesDiv.appendChild(userDiv);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
         input.value = "";
 
-        // Show loading
+        // Thinking indicator
         const loadingId = "ai-loading-" + Date.now();
-        messagesDiv.innerHTML += `
-      <div id="${loadingId}" style="margin: 1rem 0; color: var(--text-muted);">
-        Thinking...
-      </div>
-    `;
+        const loadDiv = document.createElement("div");
+        loadDiv.id = loadingId;
+        loadDiv.style.cssText = "align-self: flex-start; color: hsl(var(--muted-foreground)); font-size: 0.85rem; font-style: italic; padding: 0.5rem 0.75rem;";
+        loadDiv.textContent = "Listening and thinking...";
+        messagesDiv.appendChild(loadDiv);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
         try {
@@ -605,46 +601,36 @@
           });
 
           const data = await res.json();
-
-          // Remove loading
           document.getElementById(loadingId)?.remove();
 
+          const botDiv = document.createElement("div");
+          botDiv.className = "ai-msg-bot";
+
           if (data.success) {
-            messagesDiv.innerHTML += `
-          <div style="margin: 0.8rem 0;">
-            <div style="
-              display: inline-block;
-              background: white;
-              border: 1px solid #eee;
-              padding: 0.8rem 1.2rem;
-              border-radius: 18px 18px 18px 0;
-              max-width: 80%;
-              line-height: 1.5;
-            ">${data.reply.replace(/\n/g, "<br>")}</div>
-          </div>
-        `;
+            botDiv.innerHTML = data.reply.replace(/\n/g, "<br>");
           } else {
-            messagesDiv.innerHTML += `
-          <div style="color: var(--danger); margin: 1rem 0;">
-            ${data.error || "Sorry, something went wrong."}
-          </div>
-        `;
+            botDiv.style.color = "hsl(var(--destructive))";
+            botDiv.textContent = data.error || "Sorry, I couldn't reach the health companion right now. Please try again.";
           }
+          messagesDiv.appendChild(botDiv);
         } catch (err) {
-          messagesDiv.innerHTML += `
-        <div style="color: var(--danger); margin: 1rem 0;">
-          Network error — please try again.
-        </div>
-      `;
+          document.getElementById(loadingId)?.remove();
+          const errDiv = document.createElement("div");
+          errDiv.className = "ai-msg-bot";
+          errDiv.style.color = "hsl(var(--destructive))";
+          errDiv.textContent = "Network error — please check connection and try again.";
+          messagesDiv.appendChild(errDiv);
         }
 
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
       }
     </script>
+
+    <!-- Cycle Tracker Form Handler -->
     <script>
       document
         .getElementById("calendarTrackerForm")
-        .addEventListener("submit", async function (e) {
+        ?.addEventListener("submit", async function (e) {
           e.preventDefault();
 
           const period_start_date = document.getElementById("ctStart").value;
@@ -672,10 +658,9 @@
             const data = await response.json();
 
             if (data.success) {
-              alert("✅ Cycle tracked successfully!");
-              document.getElementById("calendarTrackerForm").reset();
+              alert("✅ Cycle entry saved successfully!");
             } else {
-              alert("❌ " + (data.error || "Failed to save cycle"));
+              alert("❌ " + (data.error || "Failed to save cycle entry"));
             }
           } catch (error) {
             console.error(error);
@@ -683,21 +668,26 @@
           }
         });
     </script>
+
+    <!-- Mobile Nav Hamburger Toggle -->
     <script>
       const hamburger = document.getElementById("hamburger");
       const navMenu = document.getElementById("nav-menu");
       const nav3 = document.querySelector(".nav3");
 
-      hamburger.addEventListener("click", () => {
-        hamburger.classList.toggle("active");
-        navMenu.classList.toggle("active");
-        nav3.classList.toggle("active");
-      });
+      if (hamburger && navMenu) {
+        hamburger.addEventListener("click", () => {
+          hamburger.classList.toggle("active");
+          navMenu.classList.toggle("active");
+          if (nav3) nav3.classList.toggle("active");
+        });
+      }
     </script>
+
+    <!-- Core App Logic & Scripts -->
     <script src="/forum.js"></script>
     <script src="/donate.js"></script>
     <script src="/subscribe.js"></script>
-
     <script src="/app.js"></script>
     <script
       type="module"

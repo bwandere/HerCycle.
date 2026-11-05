@@ -265,19 +265,4 @@ userStartDate = parseDateInput(todayStr);
 // Initial Render
 renderCalendar();
 
-// Forum Posts (Fake Data)
-const forumPosts = [
-  { user: "Anna", content: "How do you deal with cramps naturally?" },
-  {
-    user: "Mary",
-    content: "Anyone tried tracking with apps? Which ones help?",
-  },
-  { user: "Grace", content: "Tips on balancing school and health routines?" },
-];
-const forumContainer = document.getElementById("forumPosts");
-forumPosts.forEach((post) => {
-  const preview = document.createElement("div");
-  preview.className = "forum-post";
-  preview.innerHTML = `<strong>${post.user}</strong>: ${post.content}`;
-  forumContainer.appendChild(preview);
-});
+// Note: Forum posts are managed interactively by forum.js
