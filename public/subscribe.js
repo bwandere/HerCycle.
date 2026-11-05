@@ -136,20 +136,21 @@ async function submitSubscription() {
         onComplete: () => {
           closeSubscriptionForm();
           const thankYouHTML = `
-        <div style="text-align:center; padding:40px 30px; max-width:420px;">
-          <h2 style="color:#10b981; margin-bottom:15px; font-size:2rem;">✅ Thank You!</h2>
-          <p style="font-size:1.15rem; color:#e91e63; margin-bottom:20px; line-height:1.5;">
-            Your ${tier.toUpperCase()} subscription is now active!
-          </p>
-          <p style="color:#666;">Redirecting to Impact Page...</p>
-        </div>
-      `;
+            <div style="background:#FFFFFF; border-radius:24px; padding:40px 32px; max-width:440px; width:90%; text-align:center; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); border:1px solid #DBE3DE;">
+              <div style="font-size:3rem; margin-bottom:12px;">🌟</div>
+              <h2 style="color:#1F242E; margin-bottom:10px; font-weight:800; font-size:1.6rem;">Thank You!</h2>
+              <p style="font-size:1.05rem; color:#F45B82; font-weight:600; margin-bottom:12px; line-height:1.5;">
+                Your ${tier.toUpperCase()} supporter subscription is now active!
+              </p>
+              <p style="color:#626B7A; font-size:0.9rem;">You are being redirected to our community impact page...</p>
+            </div>
+          `;
           const overlay = document.createElement("div");
           overlay.style.cssText = `
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-        background: rgba(0,0,0,0.85); display: flex; align-items: center; 
-        justify-content: center; z-index: 9999; 
-      `;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center; z-index: 9999;
+          `;
           overlay.innerHTML = thankYouHTML;
           document.body.appendChild(overlay);
 

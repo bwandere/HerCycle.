@@ -3,352 +3,399 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HerCycle • Our Impact</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>HerCycle • Real-World Community Impact</title>
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/app.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
     />
     <style>
-      body {
-        font-family: "Inter", system_ui, sans-serif;
+      .impact-hero {
+        position: relative;
+        padding: 6.5rem 0 5rem 0;
+        background: 
+          radial-gradient(circle at 15% 20%, hsl(var(--primary-light) / 0.4) 0%, transparent 50%),
+          radial-gradient(circle at 85% 80%, hsl(var(--secondary-light) / 0.6) 0%, transparent 50%),
+          hsl(var(--background));
+        overflow: hidden;
+        text-align: center;
       }
-      .logo-font {
-        font-family: "Playfair Display", sans-serif;
+
+      .impact-metric-card {
+        background: #FFFFFF;
+        border: 1px solid hsl(var(--border));
+        border-radius: var(--radius-xl);
+        padding: 2.25rem 1.5rem;
+        text-align: center;
+        box-shadow: var(--shadow-card);
+        transition: var(--transition-smooth);
       }
-      /* .hero-bg { 
-      background: linear-gradient(135deg, #f8c1d8, #f9a8d4);
-    }*/
-      .card {
-        transition: all 0.3s ease;
+
+      .impact-metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+        border-color: hsl(var(--primary-light));
       }
-      .card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 20px 25px -5px rgb(236 72 153 / 0.1);
+
+      .impact-metric-num {
+        font-size: 3rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.5rem;
+      }
+
+      .school-story-card {
+        background: #FFFFFF;
+        border: 1px solid hsl(var(--border));
+        border-radius: var(--radius-xl);
+        padding: 2.25rem;
+        box-shadow: var(--shadow-card);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+        align-items: center;
+        margin-bottom: 2.5rem;
+        transition: var(--transition-smooth);
+      }
+
+      .school-story-card:hover {
+        box-shadow: var(--shadow-hover);
+      }
+
+      .school-story-img {
+        width: 100%;
+        height: 320px;
+        object-fit: cover;
+        border-radius: var(--radius-lg);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .quote-box {
+        border-left: 3px solid hsl(var(--primary));
+        padding-left: 1.25rem;
+        margin-top: 1.5rem;
+        font-style: italic;
+        color: hsl(var(--foreground));
+        line-height: 1.6;
+        font-size: 0.98rem;
+      }
+
+      .timeline-wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        position: relative;
+        padding-left: 2rem;
+        border-left: 2px solid hsl(var(--border));
+      }
+
+      .timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+      }
+
+      .timeline-dot {
+        position: absolute;
+        left: calc(-2rem - 9px);
+        top: 4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--gradient-hero);
+        box-shadow: 0 0 0 4px #FFFFFF;
+      }
+
+      @media (max-width: 768px) {
+        .school-story-card {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+          padding: 1.5rem;
+        }
+
+        .school-story-img {
+          height: 220px;
+        }
       }
     </style>
   </head>
-  <body class="bg-pink-50 text-gray-800">
+  <body>
     <!-- Navbar -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-      <div
-        class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between"
-      >
-        <div class="flex items-center gap-3">
-          <a href="/dash.html"><img src="/Images/logo3.png" alt="logo" /></a>
+    <header>
+      <nav>
+        <div class="nav-container">
+          <a href="/dash.html" class="nav-brand">
+            <span class="nav-brand-icon">🌸</span>
+            <div class="nav-brand-text">
+              <span class="nav-brand-title">HerCycle</span>
+              <span class="nav-brand-subtitle">Health & Community</span>
+            </div>
+          </a>
+
+          <div class="nav-links">
+            <a href="/dash.html#calendar-tracker">Cycle Tracker</a>
+            <a href="/dash.html#education">Education Hub</a>
+            <a href="/dash.html#forum">Community</a>
+            <a href="#impact-section" class="active">Our Impact</a>
+            <a href="/dash.html#footer-contact">Contact</a>
+          </div>
+
+          <div class="nav-actions">
+            <button
+              onclick="window.location.href = '/dash.html#donations'"
+              class="btn btn-hero btn-sm"
+            >
+              <i class="fas fa-heart"></i>
+              <span>Donate via M-Pesa</span>
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-6">
-          <a
-            href="#impact-section"
-            class="font-medium text-gray-700 hover:text-pink-600"
-            >Impact</a
-          >
-          <button
-            onclick="window.location.href = 'dash.html#donations'"
-            class="bg-pink-600 hover:bg-pink-700 text-white px-6 py-2 rounded-full font-medium flex items-center gap-2"
-          >
-            <i class="fas fa-heart"></i>
-            Donate
-          </button>
-        </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
 
     <!-- Hero Section -->
-    <header class="relative py-24 md:py-32 text-center overflow-hidden">
-      <!-- Background Image -->
-      <div
-        class="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style="background-image: url(&quot;/Images/background.png&quot;)"
-      >
-        <!-- Dark overlay for better text readability -->
-        <div
-          class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/50"
-        ></div>
-      </div>
+    <section class="impact-hero">
+      <div class="container" style="max-width: 860px;">
+        <div class="hero-badge" style="margin-bottom: 1.25rem;">
+          <span>💖</span>
+          <span>Transparency & Direct Impact</span>
+        </div>
 
-      <!-- Content -->
-      <div class="relative z-10 max-w-4xl mx-auto px-6">
-        <h1
-          class="text-5xl md:text-6xl lg:text-7xl font-bold logo-font leading-tight text-white drop-shadow-lg"
-        >
+        <h1 style="font-size: 3.25rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 1.25rem;">
           Every Pad, A Promise.<br />
-          Every Girl, Empowered.
+          <span class="gradient-text-primary">Every Girl, Empowered.</span>
         </h1>
 
-        <p
-          class="mt-8 text-lg md:text-xl text-white max-w-3xl mx-auto leading-relaxed drop-shadow"
-        >
-          Through your support, HerCycle has donated thousands of sanitary
-          towels to schools across East Africa — keeping girls in school and
-          breaking the cycle of period poverty.
+        <p style="font-size: 1.2rem; color: hsl(var(--muted-foreground)); line-height: 1.65; max-width: 700px; margin: 0 auto 2.5rem auto;">
+          Through your contributions and M-Pesa support, HerCycle delivers sanitary supplies, clean hygiene kits, and reproductive health workshops to schools across Kenya — keeping girls in school with dignity.
         </p>
 
-        <div class="mt-12">
-          <button
-            onclick="
-              document
-                .getElementById('impact-section')
-                .scrollIntoView({ behavior: 'smooth' })
-            "
-            class="bg-white hover:bg-pink-50 text-pink-600 px-10 py-5 rounded-full font-semibold text-lg shadow-2xl hover:shadow-pink-300 transition-all duration-300 flex items-center gap-3 mx-auto"
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+          <a
+            href="#impact-section"
+            class="btn btn-hero"
           >
-            See Our Impact
-            <span class="text-xl">↓</span>
+            See Our Impact in Numbers ↓
+          </a>
+          <button
+            onclick="window.location.href = '/dash.html#donations'"
+            class="btn btn-secondary"
+          >
+            Support Next School Drive
           </button>
         </div>
       </div>
+    </section>
 
-      <!-- Optional subtle bottom fade -->
-      <div
-        class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-pink-50 to-transparent"
-      ></div>
-    </header>
     <!-- Impact in Numbers -->
-    <section id="impact-section" class="max-w-7xl mx-auto px-6 py-20">
-      <div class="text-center mb-12">
-        <h2 class="text-4xl font-bold logo-font text-gray-800">
-          Our Impact in Numbers
-        </h2>
-        <p class="text-pink-600 mt-3">
-          Real change, measured. Every number represents a girl whose life has
-          been transformed.
+    <section id="impact-section" style="background: hsl(var(--background));">
+      <div class="container">
+        <div class="section-title">Our Impact in Numbers</div>
+        <p class="section-subtitle">
+          Real change, verified on the ground. Every metric represents a young woman whose education and dignity was protected.
         </p>
-      </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <div class="bg-white rounded-3xl p-8 card text-center">
-          <h3 class="text-5xl font-bold text-pink-600">2,000+</h3>
-          <p class="text-gray-500 mt-2">Pads Donated</p>
-        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+          <div class="impact-metric-card">
+            <div class="impact-metric-num" style="color: hsl(var(--primary));">5,200+</div>
+            <div style="font-weight: 700; color: hsl(var(--foreground)); font-size: 1.05rem;">Pads Donated</div>
+            <p style="font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem;">Directly distributed in schools</p>
+          </div>
 
-        <div class="bg-white rounded-3xl p-8 card text-center">
-          <h3 class="text-5xl font-bold text-pink-600">15</h3>
-          <p class="text-gray-500 mt-2">Schools Reached</p>
-        </div>
+          <div class="impact-metric-card">
+            <div class="impact-metric-num" style="color: hsl(var(--secondary-foreground));">18</div>
+            <div style="font-weight: 700; color: hsl(var(--foreground)); font-size: 1.05rem;">Partner Schools</div>
+            <p style="font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem;">Across 6 Kenyan counties</p>
+          </div>
 
-        <div class="bg-white rounded-3xl p-8 card text-center">
-          <h3 class="text-5xl font-bold text-pink-600">1,000+</h3>
-          <p class="text-gray-500 mt-2">Girls Supported</p>
-        </div>
+          <div class="impact-metric-card">
+            <div class="impact-metric-num" style="color: hsl(var(--accent-foreground));">2,150+</div>
+            <div style="font-weight: 700; color: hsl(var(--foreground)); font-size: 1.05rem;">Girls Reached</div>
+            <p style="font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem;">Receiving monthly supply kits</p>
+          </div>
 
-        <div class="bg-white rounded-3xl p-8 card text-center">
-          <h3 class="text-5xl font-bold text-pink-600">94%</h3>
-          <p class="text-gray-500 mt-2">School Retention Rate</p>
+          <div class="impact-metric-card">
+            <div class="impact-metric-num" style="color: hsl(var(--success));">94%</div>
+            <div style="font-weight: 700; color: hsl(var(--foreground)); font-size: 1.05rem;">School Retention</div>
+            <p style="font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem;">Reduction in period-related absence</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Schools & Communities Reached -->
-    <section class="bg-white py-20">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="text-center mb-10">
-          <span
-            class="bg-pink-100 text-pink-600 text-sm font-medium px-6 py-2 rounded-full"
-            >Where We've Been</span
-          >
-          <h2 class="text-4xl font-bold logo-font mt-4">
-            Schools & Communities Reached
-          </h2>
+    <section style="background: hsl(var(--muted) / 0.4);">
+      <div class="container">
+        <div style="text-align: center; margin-bottom: 3rem;">
+          <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 1rem;">Verified Field Missions</span>
+          <h2 class="section-title" style="margin-top: 0.75rem;">Schools & Communities Reached</h2>
+          <p class="section-subtitle">
+            See the direct impact of our school drives in Western Kenya and Nairobi informal settlements.
+          </p>
         </div>
 
-        <div class="space-y-16">
+        <div style="max-width: 960px; margin: 0 auto;">
           <!-- School 1 -->
-          <div class="grid md:grid-cols-2 gap-10 items-center">
+          <div class="school-story-card">
             <img
               src="/Images/Kisumu girls.jpg"
-              alt="Kisumu Girls"
-              class="rounded-3xl shadow-lg w-full h-full object-cover"
+              alt="Elimu Girls Secondary School donation drive"
+              class="school-story-img"
             />
             <div>
-              <h3 class="text-2xl font-semibold">
+              <span class="badge badge-primary">School Drive #14</span>
+              <h3 style="font-size: 1.6rem; font-weight: 800; color: hsl(var(--foreground)); margin: 0.5rem 0;">
                 Elimu Girls' Secondary School
               </h3>
-              <p class="text-pink-600 flex items-center gap-2 mt-2">
-                <i class="fas fa-map-marker-alt"></i> Bungoma County, Kenya
-                <span class="mx-2">•</span> March 2025
+              <p style="font-size: 0.9rem; color: hsl(var(--primary)); font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+                <i class="fas fa-map-marker-alt"></i> Bungoma County, Kenya • Term 1 Outreach
               </p>
-              <div class="flex gap-8 mt-6">
+
+              <div style="display: flex; gap: 2rem; margin-top: 1.25rem; padding: 0.75rem 0; border-top: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border));">
                 <div>
-                  <p class="text-3xl font-bold text-pink-600">500</p>
-                  <p class="text-sm text-gray-500">Pads donated</p>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: hsl(var(--primary));">500</div>
+                  <div style="font-size: 0.82rem; color: hsl(var(--muted-foreground));">Pads Donated</div>
                 </div>
                 <div>
-                  <p class="text-3xl font-bold text-pink-600">200</p>
-                  <p class="text-sm text-gray-500">Girls reached</p>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: hsl(var(--secondary-foreground));">200</div>
+                  <div style="font-size: 0.82rem; color: hsl(var(--muted-foreground));">Girls Supported</div>
                 </div>
               </div>
-              <blockquote
-                class="mt-8 border-l-4 border-pink-300 pl-6 italic text-gray-600"
-              >
-                "Since the donation, our girls no longer miss school during
-                their periods. Attendance has improved by 35%."
-                <br /><span class="text-sm font-medium text-pink-600 mt-3 block"
-                  >— Mrs. Achieng, Head Teacher</span
-                >
+
+              <blockquote class="quote-box">
+                "Since HerCycle’s donation drive, our girls no longer miss exams or school days during their cycles. Classroom participation has increased noticeably."
+                <div style="font-size: 0.84rem; font-weight: 700; color: hsl(var(--primary)); margin-top: 0.5rem;">
+                  — Mrs. Achieng, Head Teacher
+                </div>
               </blockquote>
             </div>
           </div>
 
           <!-- School 2 -->
-          <div class="grid md:grid-cols-2 gap-10 items-center">
-            <div class="order-2 md:order-1">
-              <h3 class="text-2xl font-semibold">Makindye Community School</h3>
-              <p class="text-pink-600 flex items-center gap-2 mt-2">
-                <i class="fas fa-map-marker-alt"></i> Kampala, Uganda
-                <span class="mx-2">•</span> January 2025
+          <div class="school-story-card">
+            <div>
+              <span class="badge badge-secondary">Community Drive #16</span>
+              <h3 style="font-size: 1.6rem; font-weight: 800; color: hsl(var(--foreground)); margin: 0.5rem 0;">
+                Makindye & Kawangware Learning Centers
+              </h3>
+              <p style="font-size: 0.9rem; color: hsl(var(--secondary-foreground)); font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+                <i class="fas fa-map-marker-alt"></i> Community Outreach • Health & Hygiene Kits
               </p>
-              <div class="flex gap-8 mt-6">
+
+              <div style="display: flex; gap: 2rem; margin-top: 1.25rem; padding: 0.75rem 0; border-top: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border));">
                 <div>
-                  <p class="text-3xl font-bold text-pink-600">1000</p>
-                  <p class="text-sm text-gray-500">Pads donated</p>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: hsl(var(--primary));">1,000</div>
+                  <div style="font-size: 0.82rem; color: hsl(var(--muted-foreground));">Pads Donated</div>
                 </div>
                 <div>
-                  <p class="text-3xl font-bold text-pink-600">500</p>
-                  <p class="text-sm text-gray-500">Girls reached</p>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: hsl(var(--secondary-foreground));">500</div>
+                  <div style="font-size: 0.82rem; color: hsl(var(--muted-foreground));">Girls Supported</div>
                 </div>
               </div>
-              <blockquote
-                class="mt-8 border-l-4 border-pink-300 pl-6 italic text-gray-600"
-              >
-                "HerCycle didn’t just give us pads — they gave our girls dignity
-                and confidence."
-                <br /><span class="text-sm font-medium text-pink-600 mt-3 block"
-                  >— Mr. Okello, School Director</span
-                >
+
+              <blockquote class="quote-box">
+                "HerCycle didn’t just hand over supplies — they led an open discussion that removed stigma and shame for hundreds of young women."
+                <div style="font-size: 0.84rem; font-weight: 700; color: hsl(var(--secondary-foreground)); margin-top: 0.5rem;">
+                  — Mr. Okello, Community Director
+                </div>
               </blockquote>
             </div>
             <img
               src="/Images/school2.jpg"
-              alt="Makindye School"
-              class="rounded-3xl shadow-lg w-full h-full object-cover order-1 md:order-2"
+              alt="Community distribution outreach"
+              class="school-story-img"
             />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Our Journey -->
-    <section class="max-w-7xl mx-auto px-6 py-20 bg-pink-50">
-      <div class="text-center mb-12">
-        <h2 class="text-4xl font-bold logo-font">Our Journey</h2>
-        <p class="text-gray-600 mt-3">
-          From a small initiative to a movement — here’s how we got here.
-        </p>
-      </div>
+    <!-- Our Journey Timeline -->
+    <section style="background: hsl(var(--background));">
+      <div class="container">
+        <div style="text-align: center; margin-bottom: 3.5rem;">
+          <h2 class="section-title">Our Growth Journey</h2>
+          <p class="section-subtitle">
+            From a localized university student drive to an impactful nationwide health platform.
+          </p>
+        </div>
 
-      <div class="max-w-2xl mx-auto">
-        <div class="space-y-12">
-          <div class="flex gap-8">
-            <div
-              class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center flex-shrink-0"
-            >
-              Q1 2024
-            </div>
-            <div>
-              <h4 class="font-semibold text-xl">Campaign Launch</h4>
-              <p class="text-gray-600">
-                HerCycle donation initiative launched with our first 1,000 pads.
-              </p>
-            </div>
+        <div class="timeline-wrap">
+          <div class="timeline-item">
+            <span class="timeline-dot"></span>
+            <div style="font-size: 0.82rem; font-weight: 700; color: hsl(var(--primary)); text-transform: uppercase;">Q1 2024</div>
+            <h4 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.4rem 0;">Grassroots Campaign Launch</h4>
+            <p style="font-size: 0.92rem; color: hsl(var(--muted-foreground));">
+              HerCycle launched with an initial self-funded donation of 1,000 sanitary pads to Bungoma County primary schools.
+            </p>
           </div>
 
-          <div class="flex gap-8">
-            <div
-              class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center flex-shrink-0"
-            >
-              Q3 2024
-            </div>
-            <div>
-              <h4 class="font-semibold text-xl">10,000 Pads Milestone</h4>
-              <p class="text-gray-600">
-                Reached 10,000 pads donated across 15 schools in East Africa.
-              </p>
-            </div>
+          <div class="timeline-item">
+            <span class="timeline-dot"></span>
+            <div style="font-size: 0.82rem; font-weight: 700; color: hsl(var(--primary)); text-transform: uppercase;">Q3 2024</div>
+            <h4 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.4rem 0;">10,000 Pads Community Milestone</h4>
+            <p style="font-size: 0.92rem; color: hsl(var(--muted-foreground));">
+              Partnered with local women leaders across East Africa to scale distribution to 15 underserved schools.
+            </p>
           </div>
 
-          <div class="flex gap-8">
-            <div
-              class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center flex-shrink-0"
-            >
-              Q1 2025
-            </div>
-            <div>
-              <h4 class="font-semibold text-xl">Education Workshops</h4>
-              <p class="text-gray-600">
-                Launched menstrual health education workshops in 10 communities.
-              </p>
-            </div>
+          <div class="timeline-item">
+            <span class="timeline-dot"></span>
+            <div style="font-size: 0.82rem; font-weight: 700; color: hsl(var(--primary)); text-transform: uppercase;">Q1 2025</div>
+            <h4 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.4rem 0;">Reproductive Health Education Workshops</h4>
+            <p style="font-size: 0.92rem; color: hsl(var(--muted-foreground));">
+              Introduced comprehensive reproductive health and menstrual dignity education workshops led by female health workers.
+            </p>
           </div>
 
-          <div class="flex gap-8">
-            <div
-              class="w-12 h-12 bg-pink-600 text-white rounded-full flex items-center justify-center flex-shrink-0"
-            >
-              Q2 2025
-            </div>
-            <div>
-              <h4 class="font-semibold text-xl">5,000+ Pads</h4>
-              <p class="text-gray-600">
-                Surpassed 5,000 pads donated, empowering 5000+ girls.
-              </p>
-            </div>
+          <div class="timeline-item">
+            <span class="timeline-dot"></span>
+            <div style="font-size: 0.82rem; font-weight: 700; color: hsl(var(--primary)); text-transform: uppercase;">2026 Goal</div>
+            <h4 style="font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.4rem 0;">Target: 50,000 Girls Supported</h4>
+            <p style="font-size: 0.92rem; color: hsl(var(--muted-foreground));">
+              Expanding sustainable monthly subscriptions via M-Pesa to guarantee year-round hygiene kits in 100+ schools.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Join the Movement -->
-    <section
-      class="bg-gradient-to-r from-pink-500 to-rose-500 py-20 text-white"
-    >
-      <div class="max-w-3xl mx-auto text-center px-6">
-        <div class="text-6xl mb-6">❤️</div>
-        <h2 class="text-4xl font-bold">Join the Movement</h2>
-        <p class="mt-4 text-xl opacity-90">
-          Every pad donated is a day of dignity restored.<br />
-          Help us reach 50,000 girls by the end of 2026.
+    <!-- Join the Movement CTA -->
+    <section style="background: var(--gradient-hero); color: #FFFFFF; text-align: center; padding: 5rem 0;">
+      <div class="container" style="max-width: 680px;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">💖</div>
+        <h2 style="font-size: 2.75rem; font-weight: 800; color: #FFFFFF; line-height: 1.2; margin-bottom: 1rem;">
+          Be Part of the Solution
+        </h2>
+        <p style="font-size: 1.15rem; color: rgba(255, 255, 255, 0.92); line-height: 1.6; margin-bottom: 2.5rem;">
+          Every pad you provide restores confidence and keeps a Kenyan girl learning without interruption.
         </p>
-        <div class="mt-10 flex flex-wrap gap-4 justify-center">
+
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
           <button
-            onclick="window.location.href = 'dash.html#donations'"
-            class="bg-white text-pink-600 px-10 py-4 rounded-full font-semibold text-lg flex items-center gap-3 hover:scale-105"
+            onclick="window.location.href = '/dash.html#donations'"
+            class="btn"
+            style="background: #FFFFFF; color: hsl(var(--primary)) !important; font-size: 1.05rem; padding: 0.9rem 2.2rem;"
           >
             <i class="fas fa-heart"></i>
-            Donate Now
+            <span>Donate via M-Pesa</span>
           </button>
           <button
-            onclick="window.location.href = 'dash.html#education'"
-            class="border-2 border-white px-10 py-4 rounded-full font-semibold text-lg"
+            onclick="window.location.href = '/dash.html#education'"
+            class="btn btn-outline"
+            style="border-color: rgba(255, 255, 255, 0.7); color: #FFFFFF !important;"
           >
-            Learn More
+            Explore Education Hub
           </button>
         </div>
       </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-white py-10 text-center text-sm text-gray-500">
-      <div class="flex items-center justify-center gap-2 mb-2">
-        <span class="text-2xl">🌸</span>
-        <span class="font-medium text-pink-600">HerCycle</span>
+    <footer class="footer">
+      <div class="container footer-bottom">
+        <p>© 2026 HerCycle. Crafted with compassion for women's dignity across Kenya. All rights reserved.</p>
       </div>
-      <p>
-        © 2026 HerCycle • Breaking the cycle of period poverty, one pad at a
-        time.
-      </p>
     </footer>
-
-    <script>
-      // Simple scroll animation for stats
-      window.addEventListener("scroll", () => {
-        const stats = document.querySelectorAll(".text-5xl");
-        stats.forEach((stat) => {
-          if (stat.getBoundingClientRect().top < window.innerHeight - 100) {
-            stat.style.transition = "all 1.5s ease";
-          }
-        });
-      });
-    </script>
   </body>
 </html>
