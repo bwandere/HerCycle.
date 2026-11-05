@@ -1,0 +1,475 @@
+/* ===================================================================
+   HerCycle Shared Design System (FlowCare / MoonFlow Reference)
+   =================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
+
+:root {
+  /* Core Color Tokens (HSL) */
+  --background: 0 0% 99%;              /* #FCFCFC */
+  --foreground: 220 20% 15%;           /* #1F242E deep slate */
+  --primary: 343 88% 65%;              /* #F45B82 vibrant warm rose */
+  --primary-foreground: 0 0% 100%;
+  --primary-light: 343 75% 85%;        /* #F9BFCE pastel rose */
+  --primary-dark: 343 95% 45%;         /* #E00746 deep rose */
+  
+  --secondary: 140 25% 75%;            /* #ACC7B5 soft sage green */
+  --secondary-foreground: 140 40% 20%; /* #1E3B27 deep eucalyptus */
+  --secondary-light: 140 35% 90%;      /* #DCECE1 pale mint tint */
+  
+  --accent: 35 85% 65%;                /* #F3AD58 warm peach / amber */
+  --accent-foreground: 35 95% 15%;     /* #4A2904 deep warm brown */
+  --accent-light: 35 70% 85%;          /* #FBE0BC soft peach tint */
+  
+  /* Cycle Phase Tokens */
+  --health-cycle: 330 75% 70%;         /* #EB7DAE soft period rose */
+  --health-fertile: 85 65% 65%;        /* #8ED378 fertile sage lime */
+  --health-pms: 260 60% 70%;           /* #A985DF luteal lavender */
+  --health-neutral: 200 25% 70%;       /* #A0BAC5 follicular slate */
+  
+  /* Surfaces & UI Elements */
+  --card: 0 0% 100%;                   /* #FFFFFF pure card surface */
+  --card-foreground: 220 20% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 20% 15%;
+  --muted: 140 20% 96%;                /* #F4F7F5 soft sage-tinted neutral */
+  --muted-foreground: 220 15% 45%;     /* #626B7A muted charcoal */
+  --destructive: 0 84% 60%;            /* #EF4444 */
+  --destructive-foreground: 0 0% 100%;
+  --success: 142 71% 45%;              /* #16A34A */
+  --border: 140 15% 88%;               /* #DBE3DE warm sage-tinted border */
+  --input: 140 15% 88%;
+  --ring: 343 88% 65%;                 /* Focus ring */
+  
+  /* Radii */
+  --radius-sm: 0.5rem;                 /* 8px */
+  --radius: 0.75rem;                   /* 12px */
+  --radius-lg: 1rem;                   /* 16px */
+  --radius-xl: 1.5rem;                 /* 24px */
+  --radius-full: 9999px;
+  
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-light)));
+  --gradient-wellness: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--secondary-light)));
+  --gradient-impact: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-light)));
+  --gradient-hero: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+  --gradient-card: linear-gradient(180deg, #FFFFFF 0%, hsl(var(--muted)) 100%);
+  
+  /* Shadows */
+  --shadow-soft: 0 4px 20px hsl(var(--primary) / 0.15);
+  --shadow-wellness: 0 8px 30px hsl(var(--secondary) / 0.2);
+  --shadow-impact: 0 6px 25px hsl(var(--accent) / 0.25);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 10px 25px -5px rgba(31, 36, 46, 0.06);
+  --shadow-floating: 0 20px 40px -10px rgba(244, 91, 130, 0.2), 0 8px 16px rgba(0, 0, 0, 0.05);
+  --shadow-modal: 0 25px 60px -15px rgba(0, 0, 0, 0.25);
+  
+  /* Transitions */
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-editorial: 'Playfair Display', Georgia, serif;
+}
+
+/* ===================================================================
+   Base & Typography
+   =================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 1rem;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: hsl(var(--foreground));
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+p {
+  color: hsl(var(--muted-foreground));
+  line-height: 1.65;
+}
+
+a {
+  color: hsl(var(--primary));
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+a:hover {
+  color: hsl(var(--primary-dark));
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ===================================================================
+   Shared Utility Classes & Gradients
+   =================================================================== */
+
+.gradient-hero {
+  background: var(--gradient-hero);
+}
+
+.gradient-primary {
+  background: var(--gradient-primary);
+}
+
+.gradient-wellness {
+  background: var(--gradient-wellness);
+}
+
+.gradient-impact {
+  background: var(--gradient-impact);
+}
+
+.gradient-text-hero {
+  background: var(--gradient-hero);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-secondary {
+  background: linear-gradient(135deg, hsl(var(--secondary-foreground)), hsl(var(--primary)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+.shadow-wellness {
+  box-shadow: var(--shadow-wellness);
+}
+
+.shadow-impact {
+  box-shadow: var(--shadow-impact);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+/* ===================================================================
+   Shared Button Components
+   =================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  text-decoration: none;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-hero {
+  background: var(--gradient-hero);
+  color: #FFFFFF !important;
+  box-shadow: var(--shadow-soft);
+  padding: 0.9rem 2rem;
+  font-size: 1.05rem;
+}
+
+.btn-hero:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px hsl(var(--primary) / 0.3);
+}
+
+.btn-primary {
+  background-color: hsl(var(--primary));
+  color: #FFFFFF !important;
+  box-shadow: var(--shadow-soft);
+}
+
+.btn-primary:hover {
+  background-color: hsl(var(--primary-dark));
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px hsl(var(--primary) / 0.25);
+}
+
+.btn-secondary {
+  background: hsl(var(--secondary-light));
+  color: hsl(var(--secondary-foreground)) !important;
+  border-color: hsl(var(--secondary) / 0.4);
+}
+
+.btn-secondary:hover {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground)) !important;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid hsl(var(--border));
+  color: hsl(var(--foreground)) !important;
+}
+
+.btn-outline:hover {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary)) !important;
+  background: hsl(var(--primary-light) / 0.15);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: hsl(var(--muted-foreground)) !important;
+  border: none;
+}
+
+.btn-ghost:hover {
+  color: hsl(var(--primary)) !important;
+  background: hsl(var(--muted));
+}
+
+.btn-sm {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+}
+
+.btn-lg {
+  padding: 0.95rem 2.2rem;
+  font-size: 1.1rem;
+}
+
+/* ===================================================================
+   Shared Badges & Pills
+   =================================================================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  line-height: 1;
+}
+
+.badge-hero {
+  background: var(--gradient-hero);
+  color: #FFFFFF;
+  box-shadow: 0 2px 10px hsl(var(--primary) / 0.2);
+}
+
+.badge-primary {
+  background: hsl(var(--primary-light) / 0.35);
+  color: hsl(var(--primary-dark));
+}
+
+.badge-secondary {
+  background: hsl(var(--secondary-light));
+  color: hsl(var(--secondary-foreground));
+}
+
+.badge-accent {
+  background: hsl(var(--accent-light) / 0.5);
+  color: hsl(var(--accent-foreground));
+}
+
+.badge-cycle {
+  background: hsl(var(--health-cycle) / 0.2);
+  color: hsl(var(--health-cycle));
+  border: 1px solid hsl(var(--health-cycle) / 0.4);
+}
+
+.badge-fertile {
+  background: hsl(var(--health-fertile) / 0.2);
+  color: hsl(110 50% 30%);
+  border: 1px solid hsl(var(--health-fertile) / 0.4);
+}
+
+.badge-pms {
+  background: hsl(var(--health-pms) / 0.2);
+  color: hsl(260 50% 40%);
+  border: 1px solid hsl(var(--health-pms) / 0.4);
+}
+
+/* ===================================================================
+   Cards & Surfaces
+   =================================================================== */
+
+.card-wellness {
+  background: #FFFFFF;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+}
+
+.card-wellness:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: hsl(var(--primary-light));
+}
+
+/* ===================================================================
+   Form Controls
+   =================================================================== */
+
+.form-group {
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin-bottom: 0.4rem;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid hsl(var(--input));
+  border-radius: var(--radius);
+  background: #FFFFFF;
+  color: hsl(var(--foreground));
+  font-size: 0.95rem;
+  transition: var(--transition-smooth);
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.15);
+}
+
+.form-input::placeholder {
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+/* Inline feedback messages */
+.feedback-msg {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  margin-top: 0.75rem;
+  text-align: center;
+  font-weight: 500;
+  display: none;
+}
+
+.feedback-msg:not(:empty) {
+  display: block;
+}
+
+.feedback-msg.success {
+  background-color: hsl(142 70% 95%);
+  color: hsl(142 70% 25%);
+  border: 1px solid hsl(142 60% 80%);
+}
+
+.feedback-msg.error {
+  background-color: hsl(0 84% 96%);
+  color: hsl(0 80% 35%);
+  border: 1px solid hsl(0 70% 85%);
+}
+
+.feedback-msg.info {
+  background-color: hsl(200 80% 95%);
+  color: hsl(200 80% 25%);
+  border: 1px solid hsl(200 60% 85%);
+}
+
+/* ===================================================================
+   Modals
+   =================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 1050;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.modal-dialog {
+  background: #FFFFFF;
+  border-radius: var(--radius-xl);
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--shadow-modal);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+  position: relative;
+  animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
