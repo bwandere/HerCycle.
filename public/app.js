@@ -253,6 +253,12 @@ document.getElementById("nextMonth").onclick = () => {
         userCycleLength = parseInt(cycleInput.value) || 28;
         userPeriodDuration = parseInt(durationInput.value) || 5;
         renderCalendar();
+
+        if (userStartDate) {
+            const cDay = getCycleDayForDate(userStartDate, userCycleLength);
+            const autoPhase = calculatePhaseFromDay(cDay, userCycleLength, userPeriodDuration);
+            selectCyclePhase(autoPhase, false);
+        }
     };
 });
 
@@ -264,5 +270,200 @@ userStartDate = parseDateInput(todayStr);
 
 // Initial Render
 renderCalendar();
+
+// ===================================================================
+// 9. Interactive Four-Phase Menstrual Cycle Star Illustration
+// ===================================================================
+
+const CYCLE_PHASES = {
+  menstrual: {
+    id: "menstrual",
+    name: "Menstrual Phase",
+    days: "Days 1 – 5 • Renewal & Shedding",
+    badge: "Menstrual Active",
+    icon: "🌸",
+    color: "var(--phase-menstrual)",
+    bgColor: "var(--phase-menstrual-light)",
+    desc: "Period days; the uterine lining sheds as estrogen and progesterone levels reach baseline. A natural time for rest, replenishment, and gentle self-care.",
+    hormone: "Estrogen & Progesterone Low",
+    energy: "Reflective & Restful",
+    nutrition: "Iron-Rich & Warm Foods"
+  },
+  follicular: {
+    id: "follicular",
+    name: "Follicular Phase",
+    days: "Days 6 – 13 • Renewal & Energy",
+    badge: "Follicular Active",
+    icon: "🌱",
+    color: "var(--phase-follicular)",
+    bgColor: "var(--phase-follicular-light)",
+    desc: "Follicle stimulating hormone (FSH) promotes egg maturation while rising estrogen rebuilds the uterine lining, boosting mental clarity, optimism, and endurance.",
+    hormone: "Rising Estrogen & FSH",
+    energy: "Rising & Vibrant",
+    nutrition: "Fresh Greens & Complex Carbs"
+  },
+  ovulation: {
+    id: "ovulation",
+    name: "Ovulation Phase",
+    days: "Day 14 • Peak Fertility & Vitality",
+    badge: "Ovulation Peak",
+    icon: "✨",
+    color: "var(--phase-ovulation)",
+    bgColor: "var(--phase-ovulation-light)",
+    desc: "A sharp LH surge triggers ovulation as an egg is released. Peak estrogen promotes glowing skin, peak social confidence, and strong natural energy.",
+    hormone: "Peak Estrogen & LH Surge",
+    energy: "Peak Vitality & Magnetic",
+    nutrition: "Antioxidants & Light Fiber"
+  },
+  luteal: {
+    id: "luteal",
+    name: "Luteal Phase",
+    days: "Days 15 – 28 • Progesterone & Harmony",
+    badge: "Luteal Active",
+    icon: "🌙",
+    color: "var(--phase-luteal)",
+    bgColor: "var(--phase-luteal-light)",
+    desc: "The corpus luteum secretes progesterone to nourish the uterine lining. Body temperature remains slightly elevated; focus on grounding routines, magnesium, and restorative rest.",
+    hormone: "High Progesterone & Moderate Estrogen",
+    energy: "Cozy, Focused & Grounded",
+    nutrition: "Magnesium & B-Vitamins"
+  }
+};
+
+let currentSelectedPhase = "menstrual";
+
+function selectCyclePhase(phaseKey, isManual = true) {
+  const phase = CYCLE_PHASES[phaseKey];
+  if (!phase) return;
+  currentSelectedPhase = phaseKey;
+
+  // 1. Update SVG Petals
+  document.querySelectorAll(".star-phase-petal").forEach(petal => {
+    const isMatch = petal.getAttribute("data-phase") === phaseKey;
+    petal.classList.toggle("active", isMatch);
+    petal.setAttribute("aria-pressed", isMatch ? "true" : "false");
+  });
+
+  // 2. Update Floating Pin Badges around Star
+  document.querySelectorAll(".phase-pin-badge").forEach(badge => {
+    const isMatch = badge.getAttribute("data-phase") === phaseKey;
+    badge.classList.toggle("active", isMatch);
+  });
+
+  // 3. Update Quick Switcher Tabs
+  document.querySelectorAll(".phase-tab-btn").forEach(tab => {
+    const isMatch = tab.getAttribute("data-phase") === phaseKey;
+    tab.classList.toggle("active", isMatch);
+    tab.setAttribute("aria-selected", isMatch ? "true" : "false");
+  });
+
+  // 4. Update Detail Card Elements with smooth transition
+  const card = document.getElementById("heroPhaseDetailCard");
+  const iconEl = document.getElementById("phaseDetailIcon");
+  const titleEl = document.getElementById("phaseDetailTitle");
+  const daysEl = document.getElementById("phaseDetailDays");
+  const badgeEl = document.getElementById("phaseActiveBadge");
+  const descEl = document.getElementById("phaseDetailDesc");
+  const hormoneEl = document.getElementById("phaseHormoneVal");
+  const energyEl = document.getElementById("phaseEnergyVal");
+  const nutritionEl = document.getElementById("phaseNutritionVal");
+
+  if (iconEl) {
+    iconEl.textContent = phase.icon;
+    iconEl.style.backgroundColor = phase.bgColor;
+  }
+  if (titleEl) titleEl.textContent = phase.name;
+  if (daysEl) daysEl.textContent = phase.days;
+  if (badgeEl) {
+    badgeEl.textContent = phase.badge;
+    badgeEl.style.backgroundColor = phase.color;
+  }
+  if (descEl) descEl.textContent = phase.desc;
+  if (hormoneEl) hormoneEl.textContent = phase.hormone;
+  if (energyEl) energyEl.textContent = phase.energy;
+  if (nutritionEl) nutritionEl.textContent = phase.nutrition;
+
+  // Subtle pop animation on change
+  if (card && isManual) {
+    card.classList.remove("phase-fade-in");
+    void card.offsetWidth; // Trigger reflow
+    card.classList.add("phase-fade-in");
+  }
+}
+
+// Calculate phase from current cycle day
+function calculatePhaseFromDay(cycleDay, cycleLength, periodDuration) {
+  const ovulationDay = Math.max(periodDuration + 1, cycleLength - 14);
+  if (cycleDay <= periodDuration) return "menstrual";
+  if (cycleDay < ovulationDay) return "follicular";
+  if (cycleDay === ovulationDay || cycleDay === ovulationDay + 1) return "ovulation";
+  return "luteal";
+}
+
+// Calculate cycle day based on start date
+function getCycleDayForDate(startDate, cycleLength) {
+  if (!startDate) return 1;
+  const now = new Date();
+  const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const diffTime = todayUTC.getTime() - startDate.getTime();
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return 1;
+  return (diffDays % cycleLength) + 1;
+}
+
+// Attach event listeners for all interactive elements
+function initInteractiveCycleStar() {
+  // SVG Petal Clicks & Keydowns
+  document.querySelectorAll(".star-phase-petal").forEach(petal => {
+    const phaseKey = petal.getAttribute("data-phase");
+    petal.addEventListener("click", () => selectCyclePhase(phaseKey, true));
+    petal.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectCyclePhase(phaseKey, true);
+      }
+    });
+  });
+
+  // Floating Pin Badge Clicks
+  document.querySelectorAll(".phase-pin-badge").forEach(badge => {
+    const phaseKey = badge.getAttribute("data-phase");
+    badge.addEventListener("click", () => selectCyclePhase(phaseKey, true));
+  });
+
+  // Switcher Tab Clicks & Keyboard Navigation
+  const tabs = Array.from(document.querySelectorAll(".phase-tab-btn"));
+  tabs.forEach((tab, idx) => {
+    const phaseKey = tab.getAttribute("data-phase");
+    tab.addEventListener("click", () => selectCyclePhase(phaseKey, true));
+    tab.addEventListener("keydown", (e) => {
+      let targetIdx = null;
+      if (e.key === "ArrowRight") targetIdx = (idx + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") targetIdx = (idx - 1 + tabs.length) % tabs.length;
+      
+      if (targetIdx !== null) {
+        e.preventDefault();
+        tabs[targetIdx].focus();
+        selectCyclePhase(tabs[targetIdx].getAttribute("data-phase"), true);
+      }
+    });
+  });
+
+  // Initial phase sync from calendar settings
+  if (userStartDate) {
+    const cDay = getCycleDayForDate(userStartDate, userCycleLength);
+    const initialPhase = calculatePhaseFromDay(cDay, userCycleLength, userPeriodDuration);
+    selectCyclePhase(initialPhase, false);
+  } else {
+    selectCyclePhase("menstrual", false);
+  }
+}
+
+// Initialize on DOM load or immediately if already loaded
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initInteractiveCycleStar);
+} else {
+  initInteractiveCycleStar();
+}
 
 // Note: Forum posts are managed interactively by forum.js

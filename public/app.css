@@ -227,19 +227,15 @@ nav {
    =================================================================== */
 
 .hero {
-  padding: 5.5rem 0 6.5rem 0;
-  background: 
-    radial-gradient(circle at 15% 25%, hsl(var(--primary-light) / 0.35) 0%, transparent 45%),
-    radial-gradient(circle at 85% 75%, hsl(var(--secondary-light) / 0.55) 0%, transparent 45%),
-    radial-gradient(circle at 50% 50%, hsl(var(--accent-light) / 0.2) 0%, transparent 55%),
-    hsl(var(--background));
+  padding: 4.5rem 0 5.5rem 0;
+  background: transparent;
   position: relative;
   overflow: hidden;
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.1fr 0.9fr;
   gap: 3.5rem;
   align-items: center;
 }
@@ -293,7 +289,7 @@ nav {
   gap: 2rem;
   padding-top: 2rem;
   margin-top: 1rem;
-  border-top: 1px solid hsl(var(--border));
+  border-top: 1px solid hsl(var(--border) / 0.7);
   width: 100%;
 }
 
@@ -311,67 +307,384 @@ nav {
   margin-top: 0.35rem;
 }
 
-/* Hero Preview Card */
-.hero-preview-card {
-  background: #FFFFFF;
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius-xl);
-  padding: 2.25rem;
-  box-shadow: var(--shadow-wellness), var(--shadow-card);
+/* ===================================================================
+   Hero Visual & Interactive Four-Phase Cycle Star
+   =================================================================== */
+
+.hero-visual-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.star-interactive-wrapper {
   position: relative;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border);
+  box-shadow: var(--shadow-wellness), var(--shadow-card);
   transition: var(--transition-smooth);
 }
 
-.hero-preview-card:hover {
-  transform: translateY(-4px);
+.star-interactive-wrapper:hover {
+  box-shadow: 0 16px 40px -10px hsl(var(--primary) / 0.25), var(--shadow-card);
 }
 
-.preview-card-header {
+.hero-star-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.star-svg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Petal interactions */
+.star-phase-petal {
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+.petal-path {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 3px;
+  transition: all 0.3s ease;
+}
+
+.petal-pin {
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+}
+
+.petal-pin-core {
+  fill: #FFFFFF;
+}
+
+.petal-pin-menstrual { fill: var(--phase-menstrual); }
+.petal-pin-follicular { fill: var(--phase-follicular); }
+.petal-pin-ovulation { fill: var(--phase-ovulation); }
+.petal-pin-luteal { fill: var(--phase-luteal); }
+
+/* Hover states */
+.star-phase-petal:hover .petal-path,
+.star-phase-petal:focus-visible .petal-path {
+  stroke-width: 4px;
+}
+
+.star-phase-petal:hover .petal-menstrual,
+.star-phase-petal:focus-visible .petal-menstrual {
+  fill: rgba(244, 91, 130, 0.22);
+  stroke: var(--phase-menstrual);
+}
+
+.star-phase-petal:hover .petal-follicular,
+.star-phase-petal:focus-visible .petal-follicular {
+  fill: rgba(46, 175, 148, 0.22);
+  stroke: var(--phase-follicular);
+}
+
+.star-phase-petal:hover .petal-ovulation,
+.star-phase-petal:focus-visible .petal-ovulation {
+  fill: rgba(243, 173, 88, 0.22);
+  stroke: var(--phase-ovulation);
+}
+
+.star-phase-petal:hover .petal-luteal,
+.star-phase-petal:focus-visible .petal-luteal {
+  fill: rgba(59, 130, 246, 0.22);
+  stroke: var(--phase-luteal);
+}
+
+.star-phase-petal:hover .petal-pin,
+.star-phase-petal:focus-visible .petal-pin {
+  transform: scale(1.22);
+  transform-origin: center;
+}
+
+/* Active / Selected state */
+.star-phase-petal.active .petal-path {
+  stroke-width: 5px;
+}
+
+.star-phase-petal.active .petal-menstrual {
+  fill: rgba(244, 91, 130, 0.32);
+  stroke: var(--phase-menstrual);
+}
+
+.star-phase-petal.active .petal-follicular {
+  fill: rgba(46, 175, 148, 0.32);
+  stroke: var(--phase-follicular);
+}
+
+.star-phase-petal.active .petal-ovulation {
+  fill: rgba(243, 173, 88, 0.32);
+  stroke: var(--phase-ovulation);
+}
+
+.star-phase-petal.active .petal-luteal {
+  fill: rgba(59, 130, 246, 0.32);
+  stroke: var(--phase-luteal);
+}
+
+.star-phase-petal.active .petal-pin {
+  transform: scale(1.35);
+  transform-origin: center;
+}
+
+/* Star center hub */
+.star-hub-circle {
+  fill: rgba(255, 255, 255, 0.94);
+  stroke: hsl(var(--border));
+  stroke-width: 2px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.08));
+}
+
+.star-hub-text-num {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 800;
+  fill: hsl(var(--foreground));
+}
+
+.star-hub-text-sub {
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: hsl(var(--muted-foreground));
+}
+
+/* Floating HTML Badges around the star */
+.star-phase-badges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.phase-pin-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: hsl(var(--foreground));
+  transition: var(--transition-smooth);
+  pointer-events: auto;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.phase-pin-badge:hover,
+.phase-pin-badge.active {
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.phase-pin-badge.pin-follicular {
+  top: 4%;
+  left: 65%;
+  border-left: 3px solid var(--phase-follicular);
+}
+
+.phase-pin-badge.pin-menstrual {
+  top: 36%;
+  right: 2%;
+  border-left: 3px solid var(--phase-menstrual);
+}
+
+.phase-pin-badge.pin-ovulation {
+  top: 36%;
+  left: 45%;
+  border-left: 3px solid var(--phase-ovulation);
+}
+
+.phase-pin-badge.pin-luteal {
+  bottom: 18%;
+  left: 65%;
+  border-left: 3px solid var(--phase-luteal);
+}
+
+/* Phase Details Card */
+.hero-phase-detail-card {
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+}
+
+.hero-phase-detail-card.phase-fade-in {
+  animation: phasePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes phasePop {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.phase-detail-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-.preview-card-phase {
+.phase-title-wrap {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.85rem;
 }
 
-.phase-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: hsl(var(--health-fertile));
-  box-shadow: 0 0 10px hsl(var(--health-fertile));
+.phase-detail-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--phase-menstrual-light);
+  font-size: 1.4rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: var(--transition-smooth);
+  flex-shrink: 0;
 }
 
-.preview-card-ring-wrap {
-  text-align: center;
-  padding: 1.5rem 0;
-  border-bottom: 1px solid hsl(var(--border));
-  margin-bottom: 1.5rem;
-}
-
-.preview-day-big {
-  font-size: 3.25rem;
+.phase-detail-title {
+  font-size: 1.35rem;
   font-weight: 800;
   color: hsl(var(--foreground));
-  line-height: 1;
+  line-height: 1.2;
 }
 
-.preview-day-label {
-  font-size: 0.95rem;
+.phase-detail-days {
+  font-size: 0.85rem;
+  font-weight: 600;
   color: hsl(var(--muted-foreground));
-  margin-top: 0.5rem;
 }
 
-.preview-tags-row {
+.phase-active-badge {
+  background: var(--phase-menstrual);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: var(--transition-smooth);
+}
+
+.phase-detail-desc {
+  font-size: 0.95rem;
+  color: hsl(var(--foreground));
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+}
+
+.phase-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.phase-metric-pill {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.metric-icon {
+  font-size: 1.2rem;
+}
+
+.metric-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: hsl(var(--muted-foreground));
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.metric-val {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+/* Quick switcher tabs */
+.phase-switch-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.5rem;
-  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border) / 0.6);
+}
+
+.phase-tab-btn {
+  padding: 0.6rem 0.4rem;
+  border-radius: var(--radius-full);
+  border: 1px solid hsl(var(--border) / 0.8);
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  text-align: center;
+}
+
+.phase-tab-btn:hover {
+  background: #FFFFFF;
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--primary-light));
+}
+
+.phase-tab-btn.active {
+  background: var(--gradient-hero) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px hsl(var(--primary) / 0.3);
 }
 
 /* ===================================================================
@@ -379,7 +692,7 @@ nav {
    =================================================================== */
 
 .education {
-  background: hsl(var(--background));
+  background: transparent;
 }
 
 .education-header {
@@ -400,7 +713,9 @@ nav {
   padding: 0.85rem 1.25rem 0.85rem 3rem;
   border: 1.5px solid hsl(var(--input));
   border-radius: var(--radius-full);
-  background: #FFFFFF;
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
   font-size: 0.95rem;
   outline: none;
   transition: var(--transition-smooth);
@@ -433,7 +748,9 @@ nav {
 }
 
 .filter-btn {
-  background: #FFFFFF;
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-full);
   padding: 0.6rem 1.4rem;
@@ -465,8 +782,10 @@ nav {
 }
 
 .article-card {
-  background: #FFFFFF;
-  border: 1px solid hsl(var(--border));
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border);
   border-radius: var(--radius-lg);
   padding: 1.75rem;
   box-shadow: var(--shadow-card);
@@ -530,12 +849,16 @@ nav {
    =================================================================== */
 
 .tracker {
-  background: hsl(var(--muted) / 0.5);
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .tracker-card {
-  background: #FFFFFF;
-  border: 1px solid hsl(var(--border));
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border);
   border-radius: var(--radius-xl);
   padding: 2.5rem;
   box-shadow: var(--shadow-card);
@@ -752,7 +1075,7 @@ nav {
    =================================================================== */
 
 .modern-forum {
-  background: hsl(var(--background));
+  background: transparent;
 }
 
 .forum-header {
@@ -762,8 +1085,10 @@ nav {
 }
 
 .new-post-card {
-  background: #FFFFFF;
-  border: 1px solid hsl(var(--border));
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border);
   border-radius: var(--radius-xl);
   padding: 1.75rem;
   box-shadow: var(--shadow-card);
@@ -798,7 +1123,7 @@ nav {
   outline: none;
   resize: vertical;
   transition: var(--transition-smooth);
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .new-post-card textarea:focus {
@@ -842,8 +1167,10 @@ nav {
 .forum-post,
 .post,
 .post-card {
-  background: #FFFFFF;
-  border: 1px solid hsl(var(--border));
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border);
   border-radius: var(--radius-xl);
   padding: 1.75rem;
   box-shadow: var(--shadow-card);
@@ -982,10 +1309,7 @@ nav {
    =================================================================== */
 
 .donations {
-  background: 
-    radial-gradient(circle at 10% 20%, hsl(var(--accent-light) / 0.35) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, hsl(var(--primary-light) / 0.3) 0%, transparent 45%),
-    hsl(var(--muted) / 0.4);
+  background: transparent;
 }
 
 .donation-options {
@@ -997,8 +1321,10 @@ nav {
 }
 
 .donation-card {
-  background: #FFFFFF;
-  border: 1px solid hsl(var(--border));
+  background: var(--card-surface);
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border: var(--card-border);
   border-radius: var(--radius-xl);
   padding: 2.5rem 2rem;
   text-align: center;
@@ -1055,9 +1381,11 @@ nav {
    =================================================================== */
 
 .modal-content-card {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-radius: var(--radius-xl);
-  border: 1px solid hsl(var(--border));
+  border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: var(--shadow-modal);
   padding: 2.25rem 2rem;
   max-width: 440px;
@@ -1445,6 +1773,21 @@ nav {
     gap: 1.25rem;
   }
 
+  .phase-metrics-row {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .phase-switch-tabs {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .phase-pin-badge {
+    font-size: 0.7rem;
+    padding: 0.22rem 0.5rem;
+  }
+
   .footer-grid {
     grid-template-columns: 1fr;
   }
@@ -1454,5 +1797,22 @@ nav {
     right: 16px;
     bottom: 84px;
     height: 75vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-badge {
+    font-size: 0.78rem;
+  }
+
+  .phase-detail-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .phase-pin-badge .pin-label {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

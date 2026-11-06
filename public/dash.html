@@ -101,34 +101,180 @@
             </div>
           </div>
 
-          <!-- Right Column: Interactive Wellness Card -->
-          <div class="hero-preview-wrap">
-            <div class="hero-preview-card">
-              <div class="preview-card-header">
-                <div class="preview-card-phase">
-                  <span class="phase-dot"></span>
-                  <span style="font-weight: 700; font-size: 0.95rem;">Current Phase</span>
+          <!-- Right Column: hero1.png with Interactive Four-Phase Cycle Star -->
+          <div class="hero-visual-card">
+            <!-- Interactive Star Visual Wrapper around hero1.png -->
+            <div class="star-interactive-wrapper" id="starInteractiveWrapper" role="region" aria-label="Interactive Four-Phase Menstrual Cycle Star">
+              <!-- Provided hero1.png as the main hero visual -->
+              <img 
+                src="/Images/hero1.png" 
+                alt="HerCycle Menstrual Cycle Illustration showing the four cycle phases" 
+                class="hero-star-img" 
+                id="heroStarImg"
+              />
+
+              <!-- Interactive SVG Star Overlay mapped directly to hero1.png's four-phase star -->
+              <svg 
+                class="star-svg-overlay" 
+                viewBox="0 0 974 555" 
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+              >
+                <defs>
+                  <filter id="phase-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="6" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+
+                <!-- 1. Menstrual Phase (Right Petal - Pink/Rose) -->
+                <g 
+                  class="star-phase-petal" 
+                  data-phase="menstrual" 
+                  role="button" 
+                  tabindex="0" 
+                  aria-label="Menstrual Phase: Period days; the uterine lining sheds"
+                >
+                  <path 
+                    d="M 711 222 L 780 156 Q 895 222 905 222 Q 895 222 780 288 Z" 
+                    class="petal-path petal-menstrual"
+                  />
+                  <circle cx="875" cy="222" r="14" class="petal-pin petal-pin-menstrual" />
+                  <circle cx="875" cy="222" r="6" class="petal-pin-core" />
+                </g>
+
+                <!-- 2. Follicular Phase (Top Petal - Mint/Sage Green) -->
+                <g 
+                  class="star-phase-petal" 
+                  data-phase="follicular" 
+                  role="button" 
+                  tabindex="0" 
+                  aria-label="Follicular Phase: Follicles develop and the uterine lining begins rebuilding"
+                >
+                  <path 
+                    d="M 711 222 L 642 156 Q 711 48 711 45 Q 711 48 780 156 Z" 
+                    class="petal-path petal-follicular"
+                  />
+                  <circle cx="711" cy="70" r="14" class="petal-pin petal-pin-follicular" />
+                  <circle cx="711" cy="70" r="6" class="petal-pin-core" />
+                </g>
+
+                <!-- 3. Ovulation Phase (Left Petal - Golden Amber) -->
+                <g 
+                  class="star-phase-petal" 
+                  data-phase="ovulation" 
+                  role="button" 
+                  tabindex="0" 
+                  aria-label="Ovulation Phase: An egg is released from the ovary"
+                >
+                  <path 
+                    d="M 711 222 L 642 288 Q 530 222 525 222 Q 530 222 642 156 Z" 
+                    class="petal-path petal-ovulation"
+                  />
+                  <circle cx="550" cy="222" r="14" class="petal-pin petal-pin-ovulation" />
+                  <circle cx="550" cy="222" r="6" class="petal-pin-core" />
+                </g>
+
+                <!-- 4. Luteal Phase (Bottom Petal - Cyan/Blue) -->
+                <g 
+                  class="star-phase-petal" 
+                  data-phase="luteal" 
+                  role="button" 
+                  tabindex="0" 
+                  aria-label="Luteal Phase: The body prepares for a possible pregnancy"
+                >
+                  <path 
+                    d="M 711 222 L 780 288 Q 711 405 711 410 Q 711 405 642 288 Z" 
+                    class="petal-path petal-luteal"
+                  />
+                  <circle cx="711" cy="385" r="14" class="petal-pin petal-pin-luteal" />
+                  <circle cx="711" cy="385" r="6" class="petal-pin-core" />
+                </g>
+
+                <!-- Center Star Core Indicator -->
+                <circle cx="711" cy="222" r="28" class="star-hub-circle" />
+                <text x="711" y="218" text-anchor="middle" class="star-hub-text-num">4</text>
+                <text x="711" y="233" text-anchor="middle" class="star-hub-text-sub">PHASES</text>
+              </svg>
+
+              <!-- Immediate Visual Phase Badges around the star -->
+              <div class="star-phase-badges" aria-hidden="true">
+                <button type="button" class="phase-pin-badge pin-follicular" data-phase="follicular" tabindex="-1">
+                  <span class="pin-icon">🌱</span>
+                  <span class="pin-label">Follicular (Days 6–13)</span>
+                </button>
+                <button type="button" class="phase-pin-badge pin-menstrual" data-phase="menstrual" tabindex="-1">
+                  <span class="pin-icon">🌸</span>
+                  <span class="pin-label">Menstrual (Days 1–5)</span>
+                </button>
+                <button type="button" class="phase-pin-badge pin-ovulation" data-phase="ovulation" tabindex="-1">
+                  <span class="pin-icon">✨</span>
+                  <span class="pin-label">Ovulation (Day 14)</span>
+                </button>
+                <button type="button" class="phase-pin-badge pin-luteal" data-phase="luteal" tabindex="-1">
+                  <span class="pin-icon">🌙</span>
+                  <span class="pin-label">Luteal (Days 15–28)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Phase Details Card -->
+            <div class="hero-phase-detail-card" id="heroPhaseDetailCard" role="region" aria-label="Selected Cycle Phase Details">
+              <div class="phase-detail-header">
+                <div class="phase-title-wrap">
+                  <span class="phase-detail-icon" id="phaseDetailIcon">🌸</span>
+                  <div>
+                    <h3 class="phase-detail-title" id="phaseDetailTitle">Menstrual Phase</h3>
+                    <span class="phase-detail-days" id="phaseDetailDays">Days 1 – 5 • Renewal & Shedding</span>
+                  </div>
                 </div>
-                <span class="badge badge-fertile">Ovulation Window</span>
+                <span class="phase-active-badge" id="phaseActiveBadge">Menstrual Active</span>
               </div>
 
-              <div class="preview-card-ring-wrap">
-                <div class="preview-day-big">Day 14</div>
-                <div class="preview-day-label">Next period predicted in 14 days</div>
+              <!-- Medical / biological explanation -->
+              <p class="phase-detail-desc" id="phaseDetailDesc">
+                Period days; the uterine lining sheds as estrogen and progesterone levels reach baseline. A natural time for rest, replenishment, and gentle self-care.
+              </p>
+
+              <!-- Cycle & Hormone Metrics Grid -->
+              <div class="phase-metrics-row">
+                <div class="phase-metric-pill">
+                  <span class="metric-icon">🩸</span>
+                  <div>
+                    <div class="metric-label">Hormone Status</div>
+                    <div class="metric-val" id="phaseHormoneVal">Estrogen & Progesterone Low</div>
+                  </div>
+                </div>
+                <div class="phase-metric-pill">
+                  <span class="metric-icon">⚡</span>
+                  <div>
+                    <div class="metric-label">Energy Level</div>
+                    <div class="metric-val" id="phaseEnergyVal">Reflective & Restful</div>
+                  </div>
+                </div>
+                <div class="phase-metric-pill">
+                  <span class="metric-icon">🥗</span>
+                  <div>
+                    <div class="metric-label">Nutrition Focus</div>
+                    <div class="metric-val" id="phaseNutritionVal">Iron-Rich & Hydrating</div>
+                  </div>
+                </div>
               </div>
 
-              <div style="margin-top: 1.25rem;">
-                <div style="font-size: 0.85rem; font-weight: 700; color: hsl(var(--muted-foreground)); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
-                  Daily Wellness Status
-                </div>
-                <div class="preview-tags-row">
-                  <span class="badge badge-primary">Mood: Energized 🌸</span>
-                  <span class="badge badge-secondary">Hydration: Optimal 💧</span>
-                  <span class="badge badge-accent">Nutrition: Iron-Rich 🥗</span>
-                </div>
-                <p style="font-size: 0.88rem; color: hsl(var(--muted-foreground)); margin-top: 0.85rem; line-height: 1.5;">
-                  Estrogen peaks today! Great time for creative tasks, movement, and gentle stretching.
-                </p>
+              <!-- Accessible Quick-Switcher Tabs -->
+              <div class="phase-switch-tabs" role="tablist" aria-label="Select cycle phase to explore">
+                <button type="button" class="phase-tab-btn active" data-phase="menstrual" role="tab" aria-selected="true">
+                  🌸 Menstrual
+                </button>
+                <button type="button" class="phase-tab-btn" data-phase="follicular" role="tab" aria-selected="false">
+                  🌱 Follicular
+                </button>
+                <button type="button" class="phase-tab-btn" data-phase="ovulation" role="tab" aria-selected="false">
+                  ✨ Ovulation
+                </button>
+                <button type="button" class="phase-tab-btn" data-phase="luteal" role="tab" aria-selected="false">
+                  🌙 Luteal
+                </button>
               </div>
             </div>
           </div>
