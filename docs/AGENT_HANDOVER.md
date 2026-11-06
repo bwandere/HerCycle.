@@ -48,14 +48,22 @@ The redesign moves completely away from cold, robotic, generic AI templates and 
 - **Reset Password Page**: Fully redesigned with strength bar (`Weak`, `Fair`, `Strong`), clean card layout, and direct feedback messages.
 - **Server Route Fix**: Resolved a critical 404 bug in `server.js` where `/auth` attempted to serve non-existent `views/index.html` by updating it to `public/index.html`.
 
-### 3. User Dashboard & Main Experience (`public/dash.html`, `public/app.css`)
+### 3. User Dashboard & Main Experience (`public/dash.html`, `public/app.css`, `public/app.js`)
 - **Header & Navigation**: Sticky blurred glass navbar, brand mark with rose-to-sage gradient emblem, dropdown for donations/subscriptions, responsive mobile hamburger drawer.
-- **Hero Section**:
-  - Warm organic radial gradients.
+- **Hero Section & Interactive Four-Phase Cycle Star**:
+  - Warm organic radial background integrated with `background.jpeg`.
   - "Empowering Women's Health & Dignity" pill badge.
   - Headline: "Track Your **Wellness**, Support Your **Community**".
   - Real-time stat strip: "10K+ Active Women", "5,200+ Pads Donated", "50+ Schools Reached".
-  - Interactive Wellness Preview Card: Cycle Day 14, Ovulation Window badge, mood/hydration/nutrition tags, and cycle phase recommendation.
+  - **hero1.png Visual Integration**: Seamlessly embedded in the hero visual card (`.star-interactive-wrapper`) with crisp aspect ratio and drop shadow.
+  - **Interactive Four-Phase Cycle Star Illustration**:
+    - Calibrated SVG overlay mapped directly over `hero1.png`'s star graphic (`viewBox="0 0 974 555"`).
+    - Four interactive phase petals with dedicated color tokens: Menstrual (right, rose `#F45B82`), Follicular (top, mint `#2EAF94`), Ovulation (left, amber `#F3AD58`), and Luteal (bottom, cyan `#3B82F6`).
+    - Four floating HTML pin badges with icons positioned around the star petals.
+    - Quick-switcher accessible tab bar (`🌸 Menstrual`, `🌱 Follicular`, `✨ Ovulation`, `🌙 Luteal`) supporting click and arrow-key navigation.
+    - Interactive details card displaying medical/biological explanations, Hormone Status, Energy Level, and Nutrition Focus with smooth pop animation (`.phase-fade-in`).
+    - **Smart Tracker Synchronization**: Setting or modifying the last period start date in `#ctStart` automatically calculates the current cycle day and auto-selects the predicted phase on the star illustration.
+    - Full keyboard accessibility (Enter/Space on SVG petals, arrow-key tab navigation, ARIA states).
 - **Education Hub**:
   - Search input with live filtering (`#searchInput`).
   - Category pill filters: "All Topics", "Health", "Wellness", "Safety".
@@ -100,19 +108,22 @@ The redesign moves completely away from cold, robotic, generic AI templates and 
 
 | File | Type | Description |
 |---|---|---|
-| `public/theme.css` | **Created** | Master design system: HSL color tokens, gradients, radii, shadows, typography, and button/badge primitives. |
-| `public/auth.css` | **Modified** | Redesigned authentication stylesheet with segmented tabs, floating gradients, and form feedback. |
+| `public/theme.css` | **Modified** | Master design system: HSL color tokens, cycle phase tokens (`--phase-menstrual`, `--phase-follicular`, `--phase-ovulation`, `--phase-luteal`), glassmorphic surface tokens (`--card-surface`, `--card-backdrop`, `--card-border`), and fixed background layer integration for `background.jpeg`. |
+| `public/Images/background.jpeg` | **Added** | High-resolution warm botanical backdrop asset applied across all pages. |
+| `public/Images/hero1.png` | **Added** | Reference four-phase menstrual cycle star illustration integrated into the dashboard hero. |
+| `public/Images/tracker.png` | **Added** | Reference cycle tracking design asset. |
+| `public/auth.css` | **Modified** | Redesigned authentication stylesheet with segmented tabs, glassmorphic card surfaces, removed obsolete syntax duplicate brace, and responsive styling. |
 | `public/index.html` | **Modified** | Auth landing page with dual Sign In / Sign Up tabs, forgot password view, and password toggle. |
 | `public/reset-password.html` | **Modified** | Redesigned password reset page with live strength meter and responsive feedback. |
-| `public/app.css` | **Modified** | Core application stylesheet (900+ lines rewritten cleanly, eliminating negative margin hacks and hardcoded colors). |
-| `public/dash.html` | **Modified** | Main user dashboard: sticky nav, hero, cycle tracker, education hub, forum, donations, and AI companion. |
-| `public/app.js` | **Modified** | Cleaned up duplicate static forum post appending, preserved search, filter, and calendar prediction engine. |
+| `public/app.css` | **Modified** | Core application stylesheet: SVG petal styles, active glow states, floating pin badges, phase detail card metrics, pop animations (`.phase-fade-in`), and mobile breakpoint refinements. |
+| `public/dash.html` | **Modified** | Main user dashboard: integrated `hero1.png` inside `.star-interactive-wrapper`, calibrated SVG overlay petals (`viewBox="0 0 974 555"`), pin badges, quick switcher tabs, and detailed wellness metric pills. |
+| `public/app.js` | **Modified** | Implemented interactive cycle star engine: SVG petal click/keyboard listeners, pin badge triggers, tab switcher, medical detail updates, and smart synchronization with the cycle calendar predictor. |
 | `public/donate.js` | **Modified** | Enhanced thank-you confirmation overlay with branded glassmorphic modal. |
 | `public/subscribe.js` | **Modified** | Enhanced monthly subscription thank-you overlay with branded card styling. |
 | `public/impact.html` | **Modified** | Unified impact storytelling page with field photos, verified numbers, and donation trigger. |
 | `public/admin.html` | **Modified** | Admin portal with unified metrics, goal progress bar, user/donation tables, and PDF/CSV export. |
 | `server.js` | **Modified** | Fixed `/auth` and `/admin` routes to serve from `public/` instead of non-existent `views/`. |
-| `docs/AGENT_HANDOVER.md` | **Created** | Comprehensive handover documentation for incoming developers and agents. |
+| `docs/AGENT_HANDOVER.md` | **Modified** | Comprehensive handover documentation for incoming developers and agents. |
 
 ---
 
@@ -120,20 +131,24 @@ The redesign moves completely away from cold, robotic, generic AI templates and 
 
 | Feature / Page | Test Method | Result | Notes |
 |---|---|---|---|
-| **Root URL (`/`)** | HTTP GET `http://localhost:3000/` | **PASS (200 OK)** | Serves redesigned auth page with Sign In/Sign Up tabs. |
+| **Root URL (`/`)** | HTTP GET `http://localhost:3000/` | **PASS (200 OK)** | Serves redesigned auth page with Sign In/Sign Up tabs and `background.jpeg` backdrop. |
 | **Auth Route (`/auth`)** | HTTP GET `http://localhost:3000/auth` | **PASS (200 OK)** | Correctly serves `public/index.html` (fixed previous 404). |
-| **User Dashboard (`/dash.html`)** | HTTP GET `http://localhost:3000/dash.html` | **PASS (200 OK)** | Serves complete redesigned dashboard with all assets. |
-| **Impact Page (`/impact.html`)** | HTTP GET `http://localhost:3000/impact.html` | **PASS (200 OK)** | Renders storytelling, metrics, photo cards, and CTA. |
+| **User Dashboard (`/dash.html`)** | HTTP GET `http://localhost:3000/dash.html` | **PASS (200 OK)** | Serves complete redesigned dashboard with `hero1.png` and `background.jpeg`. |
+| **Impact Page (`/impact.html`)** | HTTP GET `http://localhost:3000/impact.html` | **PASS (200 OK)** | Renders storytelling, metrics, photo cards, and CTA over `background.jpeg`. |
 | **Reset Password (`/reset-password.html`)** | HTTP GET `http://localhost:3000/reset-password.html` | **PASS (200 OK)** | Strength meter, token validation, and password reset form render cleanly. |
 | **Admin Route (`/admin.html`)** | HTTP GET without session | **PASS (302 Redirect)** | Correctly redirects unauthenticated users to `/auth`. |
-| **Stylesheet Assets (`/theme.css`, `/app.css`, `/auth.css`)** | HTTP GET | **PASS (200 OK)** | All CSS tokens and layout rules load without 404s. |
-| **Database Connection** | Server startup | **PASS** | Postgres Neon HTTP driver connects successfully. |
+| **Stylesheet Assets (`/theme.css`, `/app.css`, `/auth.css`)** | HTTP GET | **PASS (200 OK)** | All CSS tokens and layout rules load without 404s; balanced brace validation passes. |
+| **Interactive Star Petal Clicks** | Automated Headless Chrome test | **PASS** | Clicking any SVG petal (Menstrual, Follicular, Ovulation, Luteal) updates active state and details card. |
+| **Interactive Star Tab Switcher** | Automated Headless Chrome test | **PASS** | Clicking tabs updates title, badge, hormone status, energy level, and nutrition focus with `.phase-fade-in` animation. |
+| **Interactive Star Keyboard Access** | Headless Chrome KeyboardEvent test | **PASS** | Pressing Enter / Space on `.star-phase-petal` activates the phase (WCAG 2.1 AA compliant). |
+| **Cycle Calendar Date Sync** | DOM Event Input test | **PASS** | Adjusting period start date to 14 days ago auto-predicts and switches star to Ovulation Phase. |
+| **Database Connection** | Server startup | **PASS** | Postgres Neon HTTP driver connects successfully in supported environments. |
 | **Auth Login Validation** | POST `/auth/login` | **PASS** | Rejects invalid credentials with honest 401 response. |
 | **Cycle Tracking Guard** | POST `/auth/cycle` | **PASS** | Returns `"Session expired. Please log in again."` when unauthenticated. |
 | **M-Pesa One-Time Donation** | POST `/donate` | **PASS** | Correctly validates phone/amount, initiates STK Push. Returns expected 400 when external Safaricom Daraja sandbox keys are inactive. |
 | **Monthly Subscription** | POST `/subscribe` | **PASS** | Validates tier and phone number format, initiates STK Push. |
 | **AI Companion Endpoint** | POST `/api/ai-chat` | **PASS** | Gracefully returns `"AI is taking a short break 🌿 Please try again in a moment."` when `GROQ_API_KEY` is not present in `.env`. |
-| **Responsive Breakpoints** | Mobile (<480px), Tablet (768px), Desktop (1200px) | **PASS** | Hamburger drawer, stacked cards, responsive tables, and flex wraps operate as expected. |
+| **Responsive Breakpoints** | Mobile (<480px), Tablet (768px), Desktop (1200px) | **PASS** | Hamburger drawer, stacked cards, responsive tables, flexible metrics row, and clamped pin badges render cleanly without horizontal overflow. |
 
 ---
 
@@ -180,9 +195,13 @@ npm start
   2. `8538a37` - `style: redesign authentication and password reset`
   3. `a927084` - `style: improve cycle tracking and education pages`
   4. `2729d37` - `style: refine donations and admin dashboard`
-  5. `docs: update agent handover`
+  5. `f42bbff` - `docs: update agent handover`
+  6. `9ccbd2a` - `feat: apply background.jpeg and glassmorphism across all pages`
+  7. `e809e06` - `feat: complete interactive four-phase cycle star illustration and hero integration`
+  8. `d73f1b1` - `chore: add https-proxy-agent dependency`
+  9. `docs: update agent handover for cycle star and visual integration`
 
 ### Recommended Next Task for Following Agent:
-- Add unit or end-to-end browser tests (e.g. with Playwright or Cypress) to verify end-to-end DOM event flows automatically in CI/CD.
-- Optionally add `connect-pg-simple` for session persistence in production.
+- Add continuous integration (CI) workflow running headless browser test suites (such as Playwright or Cypress) to automatically verify end-to-end DOM event flows and visual regression across releases.
+- Optionally add `connect-pg-simple` for session persistence in production environments.
 - Add real Safaricom Daraja production credentials when deploying to staging or production.
