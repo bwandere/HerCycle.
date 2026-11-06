@@ -27,8 +27,23 @@
   --health-pms: 260 60% 70%;           /* #A985DF luteal lavender */
   --health-neutral: 200 25% 70%;       /* #A0BAC5 follicular slate */
   
-  /* Surfaces & UI Elements */
-  --card: 0 0% 100%;                   /* #FFFFFF pure card surface */
+  --phase-menstrual: #F45B82;
+  --phase-menstrual-light: #FCE8EE;
+  --phase-follicular: #2EAF94;
+  --phase-follicular-light: #E6F7F3;
+  --phase-ovulation: #F3AD58;
+  --phase-ovulation-light: #FDF3E6;
+  --phase-luteal: #3B82F6;
+  --phase-luteal-light: #EBF2FE;
+  
+  /* Surfaces & UI Elements - Semi-transparent Glassmorphism */
+  --card: 0 0% 100%;                   /* #FFFFFF pure card surface fallback */
+  --card-surface: rgba(255, 255, 255, 0.88);
+  --card-surface-hover: rgba(255, 255, 255, 0.96);
+  --card-surface-subtle: rgba(255, 255, 255, 0.72);
+  --card-backdrop: blur(14px);
+  --card-border: 1px solid rgba(255, 255, 255, 0.75);
+  --card-border-subtle: 1px solid hsl(var(--border) / 0.5);
   --card-foreground: 220 20% 15%;
   --popover: 0 0% 100%;
   --popover-foreground: 220 20% 15%;
@@ -94,9 +109,25 @@ html {
 
 body {
   min-height: 100vh;
-  background-color: hsl(var(--background));
+  background-color: #fcecef;
+  background-image: url('/Images/background.jpeg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: hsl(var(--foreground));
   font-size: 1rem;
+  position: relative;
+}
+
+/* Fixed background layer for buttery smooth scrolling across all devices */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('/Images/background.jpeg') center center / cover no-repeat;
+  z-index: -999;
+  pointer-events: none;
 }
 
 h1, h2, h3, h4, h5, h6 {
