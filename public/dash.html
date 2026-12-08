@@ -43,7 +43,7 @@
           <!-- Auth Actions -->
           <div class="nav-actions nav3">
             <a class="btn btn-ghost btn-sm" href="/auth/logout">Log out</a>
-            <a class="btn btn-hero btn-sm" href="#calendar-tracker">Track Cycle</a>
+            <a class="btn btn-hot-pink btn-sm" href="#calendar-tracker">Track Cycle</a>
           </div>
 
           <!-- Mobile Hamburger -->
@@ -56,227 +56,71 @@
       </nav>
     </header>
 
-    <!-- Hero Section -->
+    <!-- Hero Section matching prototype hero1.png -->
     <section class="hero" id="hero">
-      <div class="container">
-        <div class="hero-grid">
-          <!-- Left Column: Empathetic Copy -->
-          <div class="hero-content">
-            <div class="hero-badge">
-              <span>🌸</span>
-              <span>Empowering Women's Health & Dignity</span>
-            </div>
-
-            <h1>
-              Track Your <span class="gradient-text-primary">Wellness</span>,<br />
-              Support Your <span class="gradient-text-secondary">Community</span>
-            </h1>
-
-            <p>
-              Beyond cycle tracking — HerCycle combines intelligent health monitoring
-              with community-driven impact, helping you manage your reproductive wellness
-              while providing sanitary towels to young women across Kenya.
+      <div class="container hero-container">
+        <div class="hero-main">
+          <!-- Left Column: Copy from prototype hero1.png -->
+          <div class="hero-text-col">
+            <h1 class="hero-title">Track Your<br><span>wellness</span></h1>
+            <p class="hero-subtitle">
+              Empowering women’s health and dignity one cycle at a time
             </p>
-
-            <div class="hero-cta">
-              <a class="btn btn-hero" href="#calendar-tracker">Start Tracking Free</a>
-              <a class="btn btn-outline" href="#education">Explore Education</a>
-              <a class="btn btn-secondary" href="#donations">Support Mission</a>
-            </div>
-
-            <!-- Stats strip -->
-            <div class="hero-stats">
-              <div class="stat-item">
-                <h3 style="color: hsl(var(--primary));">10K+</h3>
-                <p>Active Women</p>
-              </div>
-              <div class="stat-item">
-                <h3 style="color: hsl(var(--secondary-foreground));">5,200+</h3>
-                <p>Pads Donated</p>
-              </div>
-              <div class="stat-item">
-                <h3 style="color: hsl(var(--accent-foreground));">50+</h3>
-                <p>Schools Reached</p>
-              </div>
+            <div class="hero-action">
+              <a href="#calendar-tracker" class="btn btn-hot-pink">start tracking</a>
             </div>
           </div>
 
-          <!-- Right Column: hero1.png with Interactive Four-Phase Cycle Star -->
-          <div class="hero-visual-card">
-            <!-- Interactive Star Visual Wrapper around hero1.png -->
-            <div class="star-interactive-wrapper" id="starInteractiveWrapper" role="region" aria-label="Interactive Four-Phase Menstrual Cycle Star">
-              <!-- Provided hero1.png as the main hero visual -->
-              <img 
-                src="/Images/hero1.png" 
-                alt="HerCycle Menstrual Cycle Illustration showing the four cycle phases" 
-                class="hero-star-img" 
-                id="heroStarImg"
-              />
-
-              <!-- Interactive SVG Star Overlay mapped directly to hero1.png's four-phase star -->
-              <svg 
-                class="star-svg-overlay" 
-                viewBox="0 0 974 555" 
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-              >
-                <defs>
-                  <filter id="phase-glow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="6" result="blur" />
-                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                  </filter>
-                </defs>
-
-                <!-- 1. Menstrual Phase (Right Petal - Pink/Rose) -->
-                <g 
-                  class="star-phase-petal" 
-                  data-phase="menstrual" 
-                  role="button" 
-                  tabindex="0" 
-                  aria-label="Menstrual Phase: Period days; the uterine lining sheds"
-                >
-                  <path 
-                    d="M 711 222 L 780 156 Q 895 222 905 222 Q 895 222 780 288 Z" 
-                    class="petal-path petal-menstrual"
-                  />
-                  <circle cx="875" cy="222" r="14" class="petal-pin petal-pin-menstrual" />
-                  <circle cx="875" cy="222" r="6" class="petal-pin-core" />
-                </g>
-
-                <!-- 2. Follicular Phase (Top Petal - Mint/Sage Green) -->
-                <g 
-                  class="star-phase-petal" 
-                  data-phase="follicular" 
-                  role="button" 
-                  tabindex="0" 
-                  aria-label="Follicular Phase: Follicles develop and the uterine lining begins rebuilding"
-                >
-                  <path 
-                    d="M 711 222 L 642 156 Q 711 48 711 45 Q 711 48 780 156 Z" 
-                    class="petal-path petal-follicular"
-                  />
-                  <circle cx="711" cy="70" r="14" class="petal-pin petal-pin-follicular" />
-                  <circle cx="711" cy="70" r="6" class="petal-pin-core" />
-                </g>
-
-                <!-- 3. Ovulation Phase (Left Petal - Golden Amber) -->
-                <g 
-                  class="star-phase-petal" 
-                  data-phase="ovulation" 
-                  role="button" 
-                  tabindex="0" 
-                  aria-label="Ovulation Phase: An egg is released from the ovary"
-                >
-                  <path 
-                    d="M 711 222 L 642 288 Q 530 222 525 222 Q 530 222 642 156 Z" 
-                    class="petal-path petal-ovulation"
-                  />
-                  <circle cx="550" cy="222" r="14" class="petal-pin petal-pin-ovulation" />
-                  <circle cx="550" cy="222" r="6" class="petal-pin-core" />
-                </g>
-
-                <!-- 4. Luteal Phase (Bottom Petal - Cyan/Blue) -->
-                <g 
-                  class="star-phase-petal" 
-                  data-phase="luteal" 
-                  role="button" 
-                  tabindex="0" 
-                  aria-label="Luteal Phase: The body prepares for a possible pregnancy"
-                >
-                  <path 
-                    d="M 711 222 L 780 288 Q 711 405 711 410 Q 711 405 642 288 Z" 
-                    class="petal-path petal-luteal"
-                  />
-                  <circle cx="711" cy="385" r="14" class="petal-pin petal-pin-luteal" />
-                  <circle cx="711" cy="385" r="6" class="petal-pin-core" />
-                </g>
-
-                <!-- Center Star Core Indicator -->
-                <circle cx="711" cy="222" r="28" class="star-hub-circle" />
-                <text x="711" y="218" text-anchor="middle" class="star-hub-text-num">4</text>
-                <text x="711" y="233" text-anchor="middle" class="star-hub-text-sub">PHASES</text>
-              </svg>
-
-              <!-- Immediate Visual Phase Badges around the star -->
-              <div class="star-phase-badges" aria-hidden="true">
-                <button type="button" class="phase-pin-badge pin-follicular" data-phase="follicular" tabindex="-1">
-                  <span class="pin-icon">🌱</span>
-                  <span class="pin-label">Follicular (Days 6–13)</span>
+          <!-- Right Column: Interactive phase circles -->
+          <div class="hero-visual-col">
+            <div class="hero-wheel-wrap">
+              <div class="phase-wheel" aria-label="Interactive menstrual cycle phases">
+                <button class="phase-orb orb-menstrual is-active" data-phase="menstrual" aria-pressed="true" aria-label="Menstrual phase">
+                  <span class="orb-days">Day 1-7</span>
+                  <span class="orb-name">Menstrual</span>
                 </button>
-                <button type="button" class="phase-pin-badge pin-menstrual" data-phase="menstrual" tabindex="-1">
-                  <span class="pin-icon">🌸</span>
-                  <span class="pin-label">Menstrual (Days 1–5)</span>
+                <button class="phase-orb orb-follicular" data-phase="follicular" aria-pressed="false" aria-label="Follicular phase">
+                  <span class="orb-days">Day 7-14</span>
+                  <span class="orb-name">Follicular</span>
                 </button>
-                <button type="button" class="phase-pin-badge pin-ovulation" data-phase="ovulation" tabindex="-1">
-                  <span class="pin-icon">✨</span>
-                  <span class="pin-label">Ovulation (Day 14)</span>
+                <button class="phase-orb orb-ovulation" data-phase="ovulation" aria-pressed="false" aria-label="Ovulation phase">
+                  <span class="orb-days">Day 14</span>
+                  <span class="orb-name">Ovulation</span>
                 </button>
-                <button type="button" class="phase-pin-badge pin-luteal" data-phase="luteal" tabindex="-1">
-                  <span class="pin-icon">🌙</span>
-                  <span class="pin-label">Luteal (Days 15–28)</span>
+                <button class="phase-orb orb-luteal" data-phase="luteal" aria-pressed="false" aria-label="Luteal phase">
+                  <span class="orb-days">Day 15-28</span>
+                  <span class="orb-name">Luteal</span>
                 </button>
+                <div class="phase-wheel-center">
+                  <span class="center-kicker">28-day</span>
+                  <span class="center-title">Cycle</span>
+                  <span class="center-sub">Tap a phase</span>
+                </div>
+              </div>
+
+              <div class="phase-detail-card" id="phaseDetailCard" aria-live="polite">
+                <p class="phase-detail-kicker" id="phaseDetailKicker">Current focus</p>
+                <h3 class="phase-detail-title" id="phaseDetailTitle">Menstrual phase</h3>
+                <p class="phase-detail-text" id="phaseDetailText">Your period begins. Energy may dip, so prioritize rest, warmth, and gentle care.</p>
+                <div class="phase-detail-tip" id="phaseDetailTip"><span class="tip-label">Tip</span><span id="phaseDetailTipText">Hydrate and track symptoms to spot patterns over time.</span></div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <!-- Interactive Phase Details Card -->
-            <div class="hero-phase-detail-card" id="heroPhaseDetailCard" role="region" aria-label="Selected Cycle Phase Details">
-              <div class="phase-detail-header">
-                <div class="phase-title-wrap">
-                  <span class="phase-detail-icon" id="phaseDetailIcon">🌸</span>
-                  <div>
-                    <h3 class="phase-detail-title" id="phaseDetailTitle">Menstrual Phase</h3>
-                    <span class="phase-detail-days" id="phaseDetailDays">Days 1 – 5 • Renewal & Shedding</span>
-                  </div>
-                </div>
-                <span class="phase-active-badge" id="phaseActiveBadge">Menstrual Active</span>
-              </div>
-
-              <!-- Medical / biological explanation -->
-              <p class="phase-detail-desc" id="phaseDetailDesc">
-                Period days; the uterine lining sheds as estrogen and progesterone levels reach baseline. A natural time for rest, replenishment, and gentle self-care.
-              </p>
-
-              <!-- Cycle & Hormone Metrics Grid -->
-              <div class="phase-metrics-row">
-                <div class="phase-metric-pill">
-                  <span class="metric-icon">🩸</span>
-                  <div>
-                    <div class="metric-label">Hormone Status</div>
-                    <div class="metric-val" id="phaseHormoneVal">Estrogen & Progesterone Low</div>
-                  </div>
-                </div>
-                <div class="phase-metric-pill">
-                  <span class="metric-icon">⚡</span>
-                  <div>
-                    <div class="metric-label">Energy Level</div>
-                    <div class="metric-val" id="phaseEnergyVal">Reflective & Restful</div>
-                  </div>
-                </div>
-                <div class="phase-metric-pill">
-                  <span class="metric-icon">🥗</span>
-                  <div>
-                    <div class="metric-label">Nutrition Focus</div>
-                    <div class="metric-val" id="phaseNutritionVal">Iron-Rich & Hydrating</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Accessible Quick-Switcher Tabs -->
-              <div class="phase-switch-tabs" role="tablist" aria-label="Select cycle phase to explore">
-                <button type="button" class="phase-tab-btn active" data-phase="menstrual" role="tab" aria-selected="true">
-                  🌸 Menstrual
-                </button>
-                <button type="button" class="phase-tab-btn" data-phase="follicular" role="tab" aria-selected="false">
-                  🌱 Follicular
-                </button>
-                <button type="button" class="phase-tab-btn" data-phase="ovulation" role="tab" aria-selected="false">
-                  ✨ Ovulation
-                </button>
-                <button type="button" class="phase-tab-btn" data-phase="luteal" role="tab" aria-selected="false">
-                  🌙 Luteal
-                </button>
-              </div>
-            </div>
+        <!-- Bottom Row: Stats strip matching hero1.png -->
+        <div class="hero-stats-card">
+          <div class="hero-stat-block">
+            <span class="stat-number stat-pink">10K+</span>
+            <span class="stat-label">Active Women</span>
+          </div>
+          <div class="hero-stat-block">
+            <span class="stat-number stat-teal">5,200+</span>
+            <span class="stat-label">Pads Donated</span>
+          </div>
+          <div class="hero-stat-block">
+            <span class="stat-number stat-amber">50+</span>
+            <span class="stat-label">Schools Reached</span>
           </div>
         </div>
       </div>
@@ -322,62 +166,101 @@
         </p>
 
         <div class="tracker-card">
-          <form id="calendarTrackerForm" class="tracker-form">
-            <div class="row">
-              <div class="col">
-                <label for="ctStart">Last Period Start Date</label>
-                <input type="date" id="ctStart" required />
+          <div class="tracker-layout">
+            <div class="tracker-main">
+              <div class="tracker-insight-banner">
+                <div>
+                  <p class="insight-eyebrow">Personal cycle insights</p>
+                  <h3 class="insight-title">Plan ahead with confidence</h3>
+                  <p class="insight-text">Save each period start date to build a monthly history. Your calendar updates instantly with predicted period, fertile, and ovulation days.</p>
+                </div>
+                <div class="insight-pill" id="savedEntriesCount">No entries yet</div>
               </div>
-              <div class="col">
-                <label for="ctCycle">Cycle Length (days)</label>
-                <input
-                  type="number"
-                  id="ctCycle"
-                  value="28"
-                  min="20"
-                  max="45"
-                  required
-                />
+
+              <form id="calendarTrackerForm" class="tracker-form">
+                <div class="row">
+                  <div class="col">
+                    <label for="ctStart">Last Period Start Date</label>
+                    <input type="date" id="ctStart" required />
+                  </div>
+                  <div class="col">
+                    <label for="ctCycle">Cycle Length (days)</label>
+                    <input
+                      type="number"
+                      id="ctCycle"
+                      value="28"
+                      min="20"
+                      max="45"
+                      required
+                    />
+                  </div>
+                  <div class="col">
+                    <label for="ctDuration">Period Duration (days)</label>
+                    <input
+                      type="number"
+                      id="ctDuration"
+                      value="5"
+                      min="1"
+                      max="10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="tracker-form-actions">
+                  <button type="submit" class="btn-submit" id="saveCycleBtn">Save Cycle Entry</button>
+                  <p class="tracker-form-note">Private to your account when logged in. Also saved on this device for continuity.</p>
+                </div>
+                <div id="cycleSaveMsg" class="cycle-save-msg" aria-live="polite"></div>
+              </form>
+
+              <!-- Calendar Output -->
+              <div id="calendarOutput" class="calendar-output">
+                <div class="calendar-nav">
+                  <button id="prevMonth" class="nav-btn" aria-label="Previous Month">&lsaquo;</button>
+                  <div class="calendar-nav-center">
+                    <h3 id="currentMonthDisplay">Month Year</h3>
+                    <p class="calendar-nav-sub">Predicted from your saved cycle entries</p>
+                  </div>
+                  <button id="nextMonth" class="nav-btn" aria-label="Next Month">&rsaquo;</button>
+                </div>
+
+                <div id="singleMonthWrap" class="months-wrap"></div>
+
+                <div class="legend">
+                  <span class="legend-item">
+                    <span class="legend-dot period"></span> Menstrual Period
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-dot fertile"></span> Fertile Window
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-dot ovulation"></span> Ovulation Day
+                  </span>
+                </div>
               </div>
-              <div class="col">
-                <label for="ctDuration">Period Duration (days)</label>
-                <input
-                  type="number"
-                  id="ctDuration"
-                  value="5"
-                  min="1"
-                  max="10"
-                  required
-                />
+            </div>
+
+            <aside class="tracker-side">
+              <div class="saved-entries-card">
+                <div class="saved-entries-header">
+                  <h3>Saved monthly tracking</h3>
+                  <p>Tap an entry to view its calendar.</p>
+                </div>
+                <div id="savedEntriesList" class="saved-entries-list">
+                  <p class="empty-entries">No saved entries yet. Save your first cycle to build your monthly tracking history.</p>
+                </div>
               </div>
-            </div>
 
-            <div style="text-align: center; margin-top: 1.75rem;">
-              <button type="submit" class="btn-submit">Save Cycle Entry</button>
-            </div>
-          </form>
-
-          <!-- Calendar Output -->
-          <div id="calendarOutput" class="calendar-output">
-            <div class="calendar-nav">
-              <button id="prevMonth" class="nav-btn" aria-label="Previous Month">&lsaquo;</button>
-              <h3 id="currentMonthDisplay">Month Year</h3>
-              <button id="nextMonth" class="nav-btn" aria-label="Next Month">&rsaquo;</button>
-            </div>
-
-            <div id="singleMonthWrap" class="months-wrap"></div>
-
-            <div class="legend">
-              <span class="legend-item">
-                <span class="legend-dot period"></span> Menstrual Period
-              </span>
-              <span class="legend-item">
-                <span class="legend-dot fertile"></span> Fertile Window
-              </span>
-              <span class="legend-item">
-                <span class="legend-dot ovulation"></span> Ovulation Day
-              </span>
-            </div>
+              <div class="tracker-mini-tips">
+                <h4>Cycle care tips</h4>
+                <ul>
+                  <li><span class="mini-dot period"></span>Log the first day of bleeding for the most accurate predictions.</li>
+                  <li><span class="mini-dot fertile"></span>Fertile window estimates help with planning, not medical contraception.</li>
+                  <li><span class="mini-dot ovulation"></span>Save each month to spot changes in your cycle over time.</li>
+                </ul>
+              </div>
+            </aside>
           </div>
         </div>
       </div>
@@ -650,170 +533,7 @@
       </div>
     </footer>
 
-    <!-- Floating AI Wellness Companion -->
-    <div id="aiChatBubble" title="Chat with HerCycle Wellness Companion">
-      <span style="font-size: 1.6rem;">🌸</span>
-    </div>
-
-    <!-- AI Chat Window -->
-    <div id="aiChatWindow">
-      <!-- Header -->
-      <div class="ai-header">
-        <div class="ai-header-left">
-          <div class="ai-header-avatar">🌸</div>
-          <div>
-            <h3>HerCycle Companion</h3>
-            <p>Empathetic wellness guidance</p>
-          </div>
-        </div>
-        <button id="closeAiChat" aria-label="Close chat window">×</button>
-      </div>
-
-      <!-- Messages Area -->
-      <div id="aiMessages">
-        <div class="ai-msg-bot">
-          Hello! 🌸 I'm your HerCycle wellness companion. You can ask me anything about your cycle, managing cramps, nutrition, or reproductive health in a safe, caring space.
-        </div>
-      </div>
-
-      <!-- Input Area -->
-      <div class="ai-input-bar">
-        <input
-          type="text"
-          id="aiUserInput"
-          placeholder="Ask a question gently..."
-        />
-        <button id="aiSend">Send</button>
-      </div>
-    </div>
-
-    <!-- AI Companion Script -->
-    <script>
-      // Toggle floating chat window
-      document.getElementById("aiChatBubble")?.addEventListener("click", () => {
-        const chatWin = document.getElementById("aiChatWindow");
-        if (chatWin) {
-          const isVisible = chatWin.style.display === "flex";
-          chatWin.style.display = isVisible ? "none" : "flex";
-          if (!isVisible) {
-            document.getElementById("aiUserInput")?.focus();
-          }
-        }
-      });
-
-      // Close button
-      document.getElementById("closeAiChat")?.addEventListener("click", () => {
-        const chatWin = document.getElementById("aiChatWindow");
-        if (chatWin) chatWin.style.display = "none";
-      });
-
-      // Send message
-      document.getElementById("aiSend")?.addEventListener("click", sendAiMessage);
-      document.getElementById("aiUserInput")?.addEventListener("keypress", (e) => {
-        if (e.key === "Enter") sendAiMessage();
-      });
-
-      async function sendAiMessage() {
-        const input = document.getElementById("aiUserInput");
-        const messagesDiv = document.getElementById("aiMessages");
-        if (!input || !messagesDiv) return;
-
-        const message = input.value.trim();
-        if (!message) return;
-
-        // User speech bubble
-        const userDiv = document.createElement("div");
-        userDiv.className = "ai-msg-user";
-        userDiv.textContent = message;
-        messagesDiv.appendChild(userDiv);
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-        input.value = "";
-
-        // Thinking indicator
-        const loadingId = "ai-loading-" + Date.now();
-        const loadDiv = document.createElement("div");
-        loadDiv.id = loadingId;
-        loadDiv.style.cssText = "align-self: flex-start; color: hsl(var(--muted-foreground)); font-size: 0.85rem; font-style: italic; padding: 0.5rem 0.75rem;";
-        loadDiv.textContent = "Listening and thinking...";
-        messagesDiv.appendChild(loadDiv);
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-        try {
-          const res = await fetch("/api/ai-chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message }),
-          });
-
-          const data = await res.json();
-          document.getElementById(loadingId)?.remove();
-
-          const botDiv = document.createElement("div");
-          botDiv.className = "ai-msg-bot";
-
-          if (data.success) {
-            botDiv.innerHTML = data.reply.replace(/\n/g, "<br>");
-          } else {
-            botDiv.style.color = "hsl(var(--destructive))";
-            botDiv.textContent = data.error || "Sorry, I couldn't reach the health companion right now. Please try again.";
-          }
-          messagesDiv.appendChild(botDiv);
-        } catch (err) {
-          document.getElementById(loadingId)?.remove();
-          const errDiv = document.createElement("div");
-          errDiv.className = "ai-msg-bot";
-          errDiv.style.color = "hsl(var(--destructive))";
-          errDiv.textContent = "Network error — please check connection and try again.";
-          messagesDiv.appendChild(errDiv);
-        }
-
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-      }
-    </script>
-
-    <!-- Cycle Tracker Form Handler -->
-    <script>
-      document
-        .getElementById("calendarTrackerForm")
-        ?.addEventListener("submit", async function (e) {
-          e.preventDefault();
-
-          const period_start_date = document.getElementById("ctStart").value;
-          const cycle_length =
-            parseInt(document.getElementById("ctCycle").value) || 28;
-          const period_duration =
-            parseInt(document.getElementById("ctDuration").value) || 5;
-
-          if (!period_start_date) {
-            alert("Please select your last period start date.");
-            return;
-          }
-
-          try {
-            const response = await fetch("/auth/cycle", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                period_start_date,
-                cycle_length,
-                period_duration,
-              }),
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-              alert("✅ Cycle entry saved successfully!");
-            } else {
-              alert("❌ " + (data.error || "Failed to save cycle entry"));
-            }
-          } catch (error) {
-            console.error(error);
-            alert("Network error. Please try again.");
-          }
-        });
-    </script>
+    <!-- Cycle tracker form handling lives in /app.js (save + local history + sync). -->
 
     <!-- Mobile Nav Hamburger Toggle -->
     <script>

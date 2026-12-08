@@ -232,47 +232,83 @@ router.post("/cycle", async (req, res) => {
   }
 
   try {
+    const cycleLen = parseInt(cycle_length, 10) || 28;
+    const periodDur = parseInt(period_duration, 10) || 5;
     // Calculate derived fields
-    const periodEndDate = period_duration
+    const periodEndDate = periodDur
       ? new Date(
           new Date(period_start_date).getTime() +
-            (period_duration - 1) * 86400000,
+            (periodDur - 1) * 86400000,
         )
       : null;
 
-    const nextPeriodDate = cycle_length
+    const nextPeriodDate = cycleLen
       ? new Date(
-          new Date(period_start_date).getTime() + cycle_length * 86400000,
+          new Date(period_start_date).getTime() + cycleLen * 86400000,
         )
       : null;
 
-    const ovulationDate = cycle_length
+    const ovulationDate = cycleLen
       ? new Date(
           new Date(period_start_date).getTime() +
-            (cycle_length - 14) * 86400000,
+            (cycleLen - 14) * 86400000,
         )
       : null;
 
-    const [rows] = await db.query(
-      `INSERT INTO cycle_tracker 
-       (user_id, period_start_date, cycle_length, period_duration, 
-        period_end_date, next_period_date, ovulation_date)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        user_id,
-        period_start_date,
-        cycle_length || 28,
-        period_duration || 5,
-        periodEndDate,
-        nextPeriodDate,
-        ovulationDate,
-      ],
-    );
+    let rows;
+    try {
+      [rows] = await db.query(
+        `INSERT INTO cycle_tracker 
+         (user_id, period_start_date, cycle_length, period_duration, 
+          period_end_date, next_period_date, ovulation_date)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           cycle_length = VALUES(cycle_length),
+           period_duration = VALUES(period_duration),
+           period_end_date = VALUES(period_end_date),
+           next_period_date = VALUES(next_period_date),
+           ovulation_date = VALUES(ovulation_date),
+           created_at = CURRENT_TIMESTAMP`,
+        [
+          user_id,
+          period_start_date,
+          cycleLen,
+          periodDur,
+          periodEndDate,
+          nextPeriodDate,
+          ovulationDate,
+        ],
+      );
+    } catch (dbErr) {
+      // Fallback for schemas without a unique key on (user_id, period_start_date)
+      if (dbErr && dbErr.code === "ER_DUP_ENTRY") throw dbErr;
+      const [existing] = await db.query(
+        "SELECT id FROM cycle_tracker WHERE user_id = ? AND period_start_date = ? LIMIT 1",
+        [user_id, period_start_date]
+      );
+      if (existing.length > 0) {
+        [rows] = await db.query(
+          `UPDATE cycle_tracker
+           SET cycle_length = ?, period_duration = ?, period_end_date = ?, next_period_date = ?, ovulation_date = ?, created_at = CURRENT_TIMESTAMP
+           WHERE id = ?`,
+          [cycleLen, periodDur, periodEndDate, nextPeriodDate, ovulationDate, existing[0].id]
+        );
+        rows.insertId = existing[0].id;
+      } else {
+        [rows] = await db.query(
+          `INSERT INTO cycle_tracker 
+           (user_id, period_start_date, cycle_length, period_duration, 
+            period_end_date, next_period_date, ovulation_date)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [user_id, period_start_date, cycleLen, periodDur, periodEndDate, nextPeriodDate, ovulationDate]
+        );
+      }
+    }
 
     res.json({
       success: true,
       message: "Cycle tracked successfully!",
-      cycle_id: rows[0].id,
+      cycle_id: rows.insertId || null,
     });
   } catch (err) {
     console.error("Error saving cycle entry:", err);
@@ -280,6 +316,29 @@ router.post("/cycle", async (req, res) => {
       success: false,
       error: "Failed to save cycle. Please try again.",
     });
+  }
+});
+
+// Get saved cycle entries for logged-in user
+router.get("/cycle", async (req, res) => {
+  const user_id = req.session?.user?.id;
+  if (!user_id) {
+    return res.status(401).json({ success: false, error: "Not authenticated" });
+  }
+
+  try {
+    const [rows] = await db.query(
+      `SELECT period_start_date, cycle_length, period_duration, period_end_date, next_period_date, ovulation_date, created_at
+       FROM cycle_tracker
+       WHERE user_id = ?
+       ORDER BY period_start_date DESC
+       LIMIT 24`,
+      [user_id]
+    );
+    res.json({ success: true, cycles: rows });
+  } catch (err) {
+    console.error("Error fetching cycle entries:", err);
+    res.status(500).json({ success: false, error: "Failed to fetch cycle entries" });
   }
 });
 module.exports = router;

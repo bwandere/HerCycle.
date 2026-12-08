@@ -234,11 +234,11 @@ button[type="submit"] {
   border-radius: var(--radius-full) !important;
   margin: 0.75rem 0 0 0 !important;
   color: #FFFFFF !important;
-  background: var(--gradient-hero) !important;
+  background: var(--hot-pink, #ff0381) !important;
   font-size: 0.98rem !important;
   font-weight: 600 !important;
   cursor: pointer !important;
-  box-shadow: var(--shadow-soft) !important;
+  box-shadow: 0 4px 18px rgba(255, 3, 129, 0.35) !important;
   transition: var(--transition-smooth) !important;
   display: flex;
   align-items: center;
@@ -247,8 +247,9 @@ button[type="submit"] {
 }
 
 button[type="submit"]:hover {
+  background: var(--hot-pink-hover, #e00272) !important;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px hsl(var(--primary) / 0.3) !important;
+  box-shadow: 0 8px 25px rgba(255, 3, 129, 0.45) !important;
 }
 
 button[type="submit"]:active {

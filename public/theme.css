@@ -63,6 +63,10 @@
   --radius-xl: 1.5rem;                 /* 24px */
   --radius-full: 9999px;
   
+  /* Hot Pink Solid Color from hero1.png prototype (replacing gradients) */
+  --hot-pink: #ff0381;
+  --hot-pink-hover: #e00272;
+  
   /* Gradients */
   --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-light)));
   --gradient-wellness: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--secondary-light)));
@@ -178,22 +182,13 @@ button, input, select, textarea {
   background: var(--gradient-impact);
 }
 
-.gradient-text-hero {
-  background: var(--gradient-hero);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.gradient-text-primary {
-  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
+.gradient-text-hero,
+.gradient-text-primary,
 .gradient-text-secondary {
-  background: linear-gradient(135deg, hsl(var(--secondary-foreground)), hsl(var(--primary)));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: initial !important;
+  color: #d61900;
 }
 
 .shadow-soft {
@@ -244,17 +239,24 @@ button, input, select, textarea {
   transform: none !important;
 }
 
+.btn-hot-pink,
 .btn-hero {
-  background: var(--gradient-hero);
+  background: var(--hot-pink) !important;
+  background-color: var(--hot-pink) !important;
   color: #FFFFFF !important;
-  box-shadow: var(--shadow-soft);
-  padding: 0.9rem 2rem;
+  box-shadow: 0 4px 18px rgba(255, 3, 129, 0.35);
+  padding: 0.9rem 2.2rem;
   font-size: 1.05rem;
+  font-weight: 700;
+  border-radius: var(--radius-full);
 }
 
+.btn-hot-pink:hover,
 .btn-hero:hover {
+  background: var(--hot-pink-hover) !important;
+  background-color: var(--hot-pink-hover) !important;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px hsl(var(--primary) / 0.3);
+  box-shadow: 0 8px 25px rgba(255, 3, 129, 0.45);
 }
 
 .btn-primary {

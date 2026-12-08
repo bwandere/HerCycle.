@@ -98,7 +98,10 @@ const gridContainer = document.getElementById("singleMonthWrap");
 const startInput = document.getElementById("ctStart");
 const cycleInput = document.getElementById("ctCycle");
 const durationInput = document.getElementById("ctDuration");
+const hasTracker = !!(monthDisplay && gridContainer && startInput && cycleInput && durationInput);
 
+
+if (hasTracker) {
 // --- 3. Helper Functions (UTC Safe) ---
 const parseDateInput = (val) => {
     if (!val) return null;
@@ -253,12 +256,6 @@ document.getElementById("nextMonth").onclick = () => {
         userCycleLength = parseInt(cycleInput.value) || 28;
         userPeriodDuration = parseInt(durationInput.value) || 5;
         renderCalendar();
-
-        if (userStartDate) {
-            const cDay = getCycleDayForDate(userStartDate, userCycleLength);
-            const autoPhase = calculatePhaseFromDay(cDay, userCycleLength, userPeriodDuration);
-            selectCyclePhase(autoPhase, false);
-        }
     };
 });
 
@@ -271,199 +268,241 @@ userStartDate = parseDateInput(todayStr);
 // Initial Render
 renderCalendar();
 
-// ===================================================================
-// 9. Interactive Four-Phase Menstrual Cycle Star Illustration
-// ===================================================================
+// Note: Forum posts are managed interactively by forum.js
 
-const CYCLE_PHASES = {
+// --- 9. Cycle Entry Persistence (local + server) ---
+const CYCLE_ENTRIES_KEY = 'hercycleEntries';
+
+function loadSavedCycleEntries() {
+  try { return JSON.parse(localStorage.getItem(CYCLE_ENTRIES_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveCycleEntryLocal(entry) {
+  const entries = loadSavedCycleEntries().filter(e => e.period_start_date !== entry.period_start_date);
+  entries.push(entry);
+  entries.sort((a,b) => a.period_start_date.localeCompare(b.period_start_date));
+  localStorage.setItem(CYCLE_ENTRIES_KEY, JSON.stringify(entries));
+  localStorage.setItem('hercycleLastCycle', JSON.stringify(entry));
+  return entries;
+}
+
+function getLatestCycleEntry() {
+  const entries = loadSavedCycleEntries();
+  if (entries.length) return entries[entries.length - 1];
+  try { return JSON.parse(localStorage.getItem('hercycleLastCycle') || 'null'); } catch { return null; }
+}
+
+function applyCycleEntry(entry, options = {}) {
+  if (!entry || !entry.period_start_date) return;
+  userStartDate = parseDateInput(entry.period_start_date);
+  userCycleLength = parseInt(entry.cycle_length, 10) || 28;
+  userPeriodDuration = parseInt(entry.period_duration, 10) || 5;
+  startInput.value = entry.period_start_date;
+  cycleInput.value = String(userCycleLength);
+  durationInput.value = String(userPeriodDuration);
+  if (options.jumpToDate && userStartDate) {
+    viewDate = new Date(Date.UTC(userStartDate.getUTCFullYear(), userStartDate.getUTCMonth(), 1));
+  }
+  renderCalendar();
+}
+
+function formatDateLong(iso) {
+  const d = parseDateInput(iso);
+  if (!d) return iso;
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+function renderSavedEntries() {
+  const list = document.getElementById('savedEntriesList');
+  const count = document.getElementById('savedEntriesCount');
+  if (!list) return;
+  const entries = loadSavedCycleEntries().slice().sort((a,b) => b.period_start_date.localeCompare(a.period_start_date));
+  if (count) count.textContent = entries.length ? `${entries.length} saved` : 'No entries yet';
+  if (!entries.length) {
+    list.innerHTML = '<p class="empty-entries">No saved entries yet. Save your first cycle to build your monthly tracking history.</p>';
+    return;
+  }
+  const latest = entries[0]?.period_start_date;
+  list.innerHTML = entries.slice(0, 8).map(entry => {
+    const active = entry.period_start_date === latest ? ' active' : '';
+    return `
+      <button type="button" class="saved-entry-item${active}" data-date="${entry.period_start_date}">
+        <span class="saved-entry-date">${formatDateLong(entry.period_start_date)}</span>
+        <span class="saved-entry-meta">${entry.cycle_length} day cycle • ${entry.period_duration} day period</span>
+      </button>`;
+  }).join('');
+
+  list.querySelectorAll('.saved-entry-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const date = btn.getAttribute('data-date');
+      const entry = loadSavedCycleEntries().find(e => e.period_start_date === date);
+      if (entry) {
+        localStorage.setItem('hercycleLastCycle', JSON.stringify(entry));
+        applyCycleEntry(entry, { jumpToDate: true });
+        renderSavedEntries();
+      }
+    });
+  });
+}
+
+async function fetchServerCycles() {
+  try {
+    const res = await fetch('/auth/cycle', { credentials: 'same-origin' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data.success || !Array.isArray(data.cycles)) return null;
+    return data.cycles;
+  } catch { return null; }
+}
+
+async function hydrateCycleTracker() {
+  const serverCycles = await fetchServerCycles();
+  if (serverCycles && serverCycles.length) {
+    // merge server entries into local storage (server is source of truth when available)
+    const merged = [...loadSavedCycleEntries()];
+    serverCycles.forEach(c => {
+      const iso = String(c.period_start_date).slice(0,10);
+      if (!iso) return;
+      const entry = {
+        period_start_date: iso,
+        cycle_length: parseInt(c.cycle_length, 10) || 28,
+        period_duration: parseInt(c.period_duration, 10) || 5,
+      };
+      const idx = merged.findIndex(e => e.period_start_date === iso);
+      if (idx >= 0) merged[idx] = entry; else merged.push(entry);
+    });
+    merged.sort((a,b)=>a.period_start_date.localeCompare(b.period_start_date));
+    localStorage.setItem(CYCLE_ENTRIES_KEY, JSON.stringify(merged));
+    localStorage.setItem('hercycleLastCycle', JSON.stringify(merged[merged.length - 1]));
+  }
+
+  const latest = getLatestCycleEntry();
+  if (latest) applyCycleEntry(latest, { jumpToDate: false });
+  else {
+    // keep default today setup
+    startInput.value = todayStr;
+    userStartDate = parseDateInput(todayStr);
+    renderCalendar();
+  }
+  renderSavedEntries();
+}
+
+// Override form handler with richer feedback + persistence
+const trackerForm = document.getElementById("calendarTrackerForm");
+if (trackerForm) {
+  trackerForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const saveBtn = document.getElementById('saveCycleBtn');
+    const msg = document.getElementById('cycleSaveMsg');
+    const period_start_date = startInput.value;
+    const cycle_length = parseInt(cycleInput.value, 10) || 28;
+    const period_duration = parseInt(durationInput.value, 10) || 5;
+
+    if (!period_start_date) {
+      if (msg) { msg.textContent = 'Please select your last period start date.'; msg.className = 'cycle-save-msg error'; }
+      return;
+    }
+
+    const entry = { period_start_date, cycle_length, period_duration };
+    applyCycleEntry(entry, { jumpToDate: true });
+    saveCycleEntryLocal(entry);
+    renderSavedEntries();
+
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
+    if (msg) { msg.textContent = 'Saved locally. Syncing to your account...'; msg.className = 'cycle-save-msg pending'; }
+
+    try {
+      const response = await fetch("/auth/cycle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(entry),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success) {
+        if (msg) { msg.textContent = 'Cycle entry saved. Your predictions and history are up to date.'; msg.className = 'cycle-save-msg success'; }
+      } else if (response.status === 401) {
+        if (msg) { msg.textContent = 'Saved on this device. Log in to sync it to your account.'; msg.className = 'cycle-save-msg warning'; }
+      } else {
+        if (msg) { msg.textContent = (data.error || 'Saved on this device, but account sync failed.'); msg.className = 'cycle-save-msg warning'; }
+      }
+    } catch (error) {
+      console.error(error);
+      if (msg) { msg.textContent = 'Saved on this device. Network unavailable for account sync.'; msg.className = 'cycle-save-msg warning'; }
+    } finally {
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Cycle Entry'; }
+    }
+  });
+}
+
+}
+
+function hydrateTrackerIfPresent() {
+  if (!hasTracker) return;
+  hydrateCycleTracker();
+}
+
+hydrateTrackerIfPresent();
+
+const phaseDetails = {
   menstrual: {
-    id: "menstrual",
-    name: "Menstrual Phase",
-    days: "Days 1 – 5 • Renewal & Shedding",
-    badge: "Menstrual Active",
-    icon: "🌸",
-    color: "var(--phase-menstrual)",
-    bgColor: "var(--phase-menstrual-light)",
-    desc: "Period days; the uterine lining sheds as estrogen and progesterone levels reach baseline. A natural time for rest, replenishment, and gentle self-care.",
-    hormone: "Estrogen & Progesterone Low",
-    energy: "Reflective & Restful",
-    nutrition: "Iron-Rich & Warm Foods"
+    kicker: 'Phase 1',
+    title: 'Menstrual phase',
+    text: 'Your period begins as the uterine lining sheds. Energy may be lower, so rest and comfort matter most.',
+    tip: 'Use warmth, hydration, and gentle movement. Track flow and symptoms to learn your pattern.'
   },
   follicular: {
-    id: "follicular",
-    name: "Follicular Phase",
-    days: "Days 6 – 13 • Renewal & Energy",
-    badge: "Follicular Active",
-    icon: "🌱",
-    color: "var(--phase-follicular)",
-    bgColor: "var(--phase-follicular-light)",
-    desc: "Follicle stimulating hormone (FSH) promotes egg maturation while rising estrogen rebuilds the uterine lining, boosting mental clarity, optimism, and endurance.",
-    hormone: "Rising Estrogen & FSH",
-    energy: "Rising & Vibrant",
-    nutrition: "Fresh Greens & Complex Carbs"
+    kicker: 'Phase 2',
+    title: 'Follicular phase',
+    text: 'After your period, estrogen rises and your body prepares an egg. Many people feel a fresh boost in energy and focus.',
+    tip: 'Plan active tasks, try new workouts, and nourish yourself with balanced meals.'
   },
   ovulation: {
-    id: "ovulation",
-    name: "Ovulation Phase",
-    days: "Day 14 • Peak Fertility & Vitality",
-    badge: "Ovulation Peak",
-    icon: "✨",
-    color: "var(--phase-ovulation)",
-    bgColor: "var(--phase-ovulation-light)",
-    desc: "A sharp LH surge triggers ovulation as an egg is released. Peak estrogen promotes glowing skin, peak social confidence, and strong natural energy.",
-    hormone: "Peak Estrogen & LH Surge",
-    energy: "Peak Vitality & Magnetic",
-    nutrition: "Antioxidants & Light Fiber"
+    kicker: 'Phase 3',
+    title: 'Ovulation phase',
+    text: 'An egg is released. This is your peak fertile window and often comes with your highest energy and confidence.',
+    tip: 'If you are tracking fertility, this is the key window to note. Stay hydrated and listen to your body.'
   },
   luteal: {
-    id: "luteal",
-    name: "Luteal Phase",
-    days: "Days 15 – 28 • Progesterone & Harmony",
-    badge: "Luteal Active",
-    icon: "🌙",
-    color: "var(--phase-luteal)",
-    bgColor: "var(--phase-luteal-light)",
-    desc: "The corpus luteum secretes progesterone to nourish the uterine lining. Body temperature remains slightly elevated; focus on grounding routines, magnesium, and restorative rest.",
-    hormone: "High Progesterone & Moderate Estrogen",
-    energy: "Cozy, Focused & Grounded",
-    nutrition: "Magnesium & B-Vitamins"
+    kicker: 'Phase 4',
+    title: 'Luteal phase',
+    text: 'After ovulation, progesterone rises. You may notice PMS symptoms as your body prepares for the next cycle.',
+    tip: 'Prioritize sleep, steady meals, and stress relief. Be kind to yourself during mood or energy shifts.'
   }
 };
 
-let currentSelectedPhase = "menstrual";
-
-function selectCyclePhase(phaseKey, isManual = true) {
-  const phase = CYCLE_PHASES[phaseKey];
-  if (!phase) return;
-  currentSelectedPhase = phaseKey;
-
-  // 1. Update SVG Petals
-  document.querySelectorAll(".star-phase-petal").forEach(petal => {
-    const isMatch = petal.getAttribute("data-phase") === phaseKey;
-    petal.classList.toggle("active", isMatch);
-    petal.setAttribute("aria-pressed", isMatch ? "true" : "false");
+function setPhaseDetails(phaseKey) {
+  const details = phaseDetails[phaseKey];
+  if (!details) return;
+  document.querySelectorAll('.phase-orb').forEach(btn => {
+    const isActive = btn.dataset.phase === phaseKey;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
   });
-
-  // 2. Update Floating Pin Badges around Star
-  document.querySelectorAll(".phase-pin-badge").forEach(badge => {
-    const isMatch = badge.getAttribute("data-phase") === phaseKey;
-    badge.classList.toggle("active", isMatch);
-  });
-
-  // 3. Update Quick Switcher Tabs
-  document.querySelectorAll(".phase-tab-btn").forEach(tab => {
-    const isMatch = tab.getAttribute("data-phase") === phaseKey;
-    tab.classList.toggle("active", isMatch);
-    tab.setAttribute("aria-selected", isMatch ? "true" : "false");
-  });
-
-  // 4. Update Detail Card Elements with smooth transition
-  const card = document.getElementById("heroPhaseDetailCard");
-  const iconEl = document.getElementById("phaseDetailIcon");
-  const titleEl = document.getElementById("phaseDetailTitle");
-  const daysEl = document.getElementById("phaseDetailDays");
-  const badgeEl = document.getElementById("phaseActiveBadge");
-  const descEl = document.getElementById("phaseDetailDesc");
-  const hormoneEl = document.getElementById("phaseHormoneVal");
-  const energyEl = document.getElementById("phaseEnergyVal");
-  const nutritionEl = document.getElementById("phaseNutritionVal");
-
-  if (iconEl) {
-    iconEl.textContent = phase.icon;
-    iconEl.style.backgroundColor = phase.bgColor;
-  }
-  if (titleEl) titleEl.textContent = phase.name;
-  if (daysEl) daysEl.textContent = phase.days;
-  if (badgeEl) {
-    badgeEl.textContent = phase.badge;
-    badgeEl.style.backgroundColor = phase.color;
-  }
-  if (descEl) descEl.textContent = phase.desc;
-  if (hormoneEl) hormoneEl.textContent = phase.hormone;
-  if (energyEl) energyEl.textContent = phase.energy;
-  if (nutritionEl) nutritionEl.textContent = phase.nutrition;
-
-  // Subtle pop animation on change
-  if (card && isManual) {
-    card.classList.remove("phase-fade-in");
-    void card.offsetWidth; // Trigger reflow
-    card.classList.add("phase-fade-in");
+  const card = document.getElementById('phaseDetailCard');
+  const kicker = document.getElementById('phaseDetailKicker');
+  const title = document.getElementById('phaseDetailTitle');
+  const text = document.getElementById('phaseDetailText');
+  const tip = document.getElementById('phaseDetailTipText');
+  if (kicker) kicker.textContent = details.kicker;
+  if (title) title.textContent = details.title;
+  if (text) text.textContent = details.text;
+  if (tip) tip.textContent = details.tip;
+  if (card) {
+    card.classList.remove('pulse');
+    // restart animation
+    void card.offsetWidth;
+    card.classList.add('pulse');
   }
 }
 
-// Calculate phase from current cycle day
-function calculatePhaseFromDay(cycleDay, cycleLength, periodDuration) {
-  const ovulationDay = Math.max(periodDuration + 1, cycleLength - 14);
-  if (cycleDay <= periodDuration) return "menstrual";
-  if (cycleDay < ovulationDay) return "follicular";
-  if (cycleDay === ovulationDay || cycleDay === ovulationDay + 1) return "ovulation";
-  return "luteal";
-}
+document.querySelectorAll('.phase-orb').forEach(btn => {
+  btn.addEventListener('click', () => setPhaseDetails(btn.dataset.phase));
+  btn.addEventListener('mouseenter', () => setPhaseDetails(btn.dataset.phase));
+  btn.addEventListener('focus', () => setPhaseDetails(btn.dataset.phase));
+});
 
-// Calculate cycle day based on start date
-function getCycleDayForDate(startDate, cycleLength) {
-  if (!startDate) return 1;
-  const now = new Date();
-  const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const diffTime = todayUTC.getTime() - startDate.getTime();
-  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) return 1;
-  return (diffDays % cycleLength) + 1;
-}
+// default phase
+if (document.querySelector('.phase-orb')) setPhaseDetails('menstrual');
 
-// Attach event listeners for all interactive elements
-function initInteractiveCycleStar() {
-  // SVG Petal Clicks & Keydowns
-  document.querySelectorAll(".star-phase-petal").forEach(petal => {
-    const phaseKey = petal.getAttribute("data-phase");
-    petal.addEventListener("click", () => selectCyclePhase(phaseKey, true));
-    petal.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        selectCyclePhase(phaseKey, true);
-      }
-    });
-  });
-
-  // Floating Pin Badge Clicks
-  document.querySelectorAll(".phase-pin-badge").forEach(badge => {
-    const phaseKey = badge.getAttribute("data-phase");
-    badge.addEventListener("click", () => selectCyclePhase(phaseKey, true));
-  });
-
-  // Switcher Tab Clicks & Keyboard Navigation
-  const tabs = Array.from(document.querySelectorAll(".phase-tab-btn"));
-  tabs.forEach((tab, idx) => {
-    const phaseKey = tab.getAttribute("data-phase");
-    tab.addEventListener("click", () => selectCyclePhase(phaseKey, true));
-    tab.addEventListener("keydown", (e) => {
-      let targetIdx = null;
-      if (e.key === "ArrowRight") targetIdx = (idx + 1) % tabs.length;
-      else if (e.key === "ArrowLeft") targetIdx = (idx - 1 + tabs.length) % tabs.length;
-      
-      if (targetIdx !== null) {
-        e.preventDefault();
-        tabs[targetIdx].focus();
-        selectCyclePhase(tabs[targetIdx].getAttribute("data-phase"), true);
-      }
-    });
-  });
-
-  // Initial phase sync from calendar settings
-  if (userStartDate) {
-    const cDay = getCycleDayForDate(userStartDate, userCycleLength);
-    const initialPhase = calculatePhaseFromDay(cDay, userCycleLength, userPeriodDuration);
-    selectCyclePhase(initialPhase, false);
-  } else {
-    selectCyclePhase("menstrual", false);
-  }
-}
-
-// Initialize on DOM load or immediately if already loaded
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initInteractiveCycleStar);
-} else {
-  initInteractiveCycleStar();
-}
-
-// Note: Forum posts are managed interactively by forum.js
