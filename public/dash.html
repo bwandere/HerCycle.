@@ -533,6 +533,100 @@
       </div>
     </footer>
 
+    <!-- Floating AI Wellness Companion -->
+    <div id="aiChatBubble" role="button" aria-label="Open HerCycle wellness companion" style="
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      background: hsl(var(--primary));
+      border-radius: 50%;
+      box-shadow: 0 6px 20px hsl(var(--primary) / 0.3);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1000;
+      transition: all 0.3s;
+    ">
+      <span style="font-size: 28px;" aria-hidden="true">🌸</span>
+    </div>
+
+    <!-- AI Chat Window (hidden by default) -->
+    <div id="aiChatWindow" style="
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 340px;
+      max-width: calc(100vw - 40px);
+      height: 480px;
+      max-height: calc(100vh - 140px);
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+      border: 1px solid hsl(var(--border));
+    ">
+      <!-- Header -->
+      <div style="
+        background: hsl(var(--primary));
+        color: #fff;
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      ">
+        <h3 style="margin: 0; color: hsl(var(--primary-dark));">HerCycle AI Assistant 🌸</h3>
+        <button id="closeAiChat" aria-label="Close conversation" style="
+          background: none;
+          border: none;
+          color: hsl(var(--primary-dark));
+          font-size: 1.5rem;
+          cursor: pointer;
+        ">×</button>
+      </div>
+
+      <!-- Messages Area -->
+      <div id="aiMessages" style="
+        flex: 1;
+        padding: 1rem;
+        overflow-y: auto;
+        background: hsl(var(--muted));
+      ">
+        <!-- Messages will be added here -->
+      </div>
+
+      <!-- Input Area -->
+      <div style="
+        display: flex;
+        padding: 1rem;
+        border-top: 1px solid hsl(var(--border));
+        background: #fff;
+      ">
+        <input type="text" id="aiUserInput" placeholder="Ask anything..." style="
+          flex: 1;
+          padding: 0.8rem 1rem;
+          border: 1px solid hsl(var(--border));
+          border-radius: 999px;
+          outline: none;
+          margin-right: 0.5rem;
+        "/>
+        <button id="aiSend" style="
+          background: hsl(var(--primary));
+          color: #fff;
+          border: none;
+          border-radius: 999px;
+          padding: 0.8rem 1.2rem;
+          cursor: pointer;
+        ">Send</button>
+      </div>
+    </div>
+
     <!-- Cycle tracker form handling lives in /app.js (save + local history + sync). -->
 
     <!-- Mobile Nav Hamburger Toggle -->
@@ -551,6 +645,7 @@
     </script>
 
     <!-- Core App Logic & Scripts -->
+    <script src="/ai-chat.js"></script>
     <script src="/forum.js"></script>
     <script src="/donate.js"></script>
     <script src="/subscribe.js"></script>
