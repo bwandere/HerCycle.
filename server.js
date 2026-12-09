@@ -19,7 +19,7 @@ if (!process.env.SESSION_SECRET) {
 
 app.use(
   session({
-    secret: "hercycle-secure-session-key-2026", // Change this to something strong
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {

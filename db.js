@@ -4,8 +4,24 @@ const { neon } = require("@neondatabase/serverless");
 
 dns.setDefaultResultOrder("ipv4first");
 
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error("❌ Missing DATABASE_URL environment variable.");
+  console.error("");
+  console.error("How to fix:");
+  console.error("  1. Open (or create) the .env file in the project root.");
+  console.error("  2. Add your Neon Postgres connection string:");
+  console.error("     DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require");
+  console.error("");
+  console.error("Where to get it:");
+  console.error("  - Go to https://console.neon.tech and open your project.");
+  console.error("  - Copy the connection string from the dashboard (Connection Details).");
+  console.error("");
+  process.exit(1);
+}
+
 // Neon's HTTP driver: talks to Postgres over HTTPS (port 443)
-const sql = neon(process.env.DATABASE_URL);
+const sql = neon(connectionString);
 
 // ──────────────────────────────
 // Compatibility wrapper
