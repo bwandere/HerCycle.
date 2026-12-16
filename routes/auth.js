@@ -234,81 +234,55 @@ router.post("/cycle", async (req, res) => {
   try {
     const cycleLen = parseInt(cycle_length, 10) || 28;
     const periodDur = parseInt(period_duration, 10) || 5;
-    // Calculate derived fields
-    const periodEndDate = periodDur
-      ? new Date(
-          new Date(period_start_date).getTime() +
-            (periodDur - 1) * 86400000,
-        )
-      : null;
 
-    const nextPeriodDate = cycleLen
-      ? new Date(
-          new Date(period_start_date).getTime() + cycleLen * 86400000,
-        )
-      : null;
+    // Calculate derived fields (stored as YYYY-MM-DD for Postgres DATE columns)
+    const toISODate = (d) => d.toISOString().slice(0, 10);
+    const startDate = new Date(`${period_start_date}T00:00:00Z`);
+    if (Number.isNaN(startDate.getTime())) {
+      return res.status(400).json({ success: false, error: "Invalid period start date" });
+    }
 
-    const ovulationDate = cycleLen
-      ? new Date(
-          new Date(period_start_date).getTime() +
-            (cycleLen - 14) * 86400000,
-        )
-      : null;
+    const periodEndDate = toISODate(
+      new Date(startDate.getTime() + (periodDur - 1) * 86400000),
+    );
+    const nextPeriodDate = toISODate(
+      new Date(startDate.getTime() + cycleLen * 86400000),
+    );
+    const ovulationDate = toISODate(
+      new Date(startDate.getTime() + (cycleLen - 14) * 86400000),
+    );
 
-    let rows;
-    try {
-      [rows] = await db.query(
-        `INSERT INTO cycle_tracker 
-         (user_id, period_start_date, cycle_length, period_duration, 
-          period_end_date, next_period_date, ovulation_date)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           cycle_length = VALUES(cycle_length),
-           period_duration = VALUES(period_duration),
-           period_end_date = VALUES(period_end_date),
-           next_period_date = VALUES(next_period_date),
-           ovulation_date = VALUES(ovulation_date),
-           created_at = CURRENT_TIMESTAMP`,
-        [
-          user_id,
-          period_start_date,
-          cycleLen,
-          periodDur,
-          periodEndDate,
-          nextPeriodDate,
-          ovulationDate,
-        ],
+    // Postgres-compatible upsert logic (schema has no unique constraint on user_id+period_start_date)
+    const [existing] = await db.query(
+      "SELECT id FROM cycle_tracker WHERE user_id = ? AND period_start_date = ? LIMIT 1",
+      [user_id, period_start_date],
+    );
+
+    let cycleId = null;
+    if (existing.length > 0) {
+      cycleId = existing[0].id;
+      await db.query(
+        `UPDATE cycle_tracker
+         SET cycle_length = ?, period_duration = ?, period_end_date = ?, next_period_date = ?, ovulation_date = ?, created_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [cycleLen, periodDur, periodEndDate, nextPeriodDate, ovulationDate, cycleId],
       );
-    } catch (dbErr) {
-      // Fallback for schemas without a unique key on (user_id, period_start_date)
-      if (dbErr && dbErr.code === "ER_DUP_ENTRY") throw dbErr;
-      const [existing] = await db.query(
-        "SELECT id FROM cycle_tracker WHERE user_id = ? AND period_start_date = ? LIMIT 1",
-        [user_id, period_start_date]
-      );
-      if (existing.length > 0) {
-        [rows] = await db.query(
-          `UPDATE cycle_tracker
-           SET cycle_length = ?, period_duration = ?, period_end_date = ?, next_period_date = ?, ovulation_date = ?, created_at = CURRENT_TIMESTAMP
-           WHERE id = ?`,
-          [cycleLen, periodDur, periodEndDate, nextPeriodDate, ovulationDate, existing[0].id]
-        );
-        rows.insertId = existing[0].id;
-      } else {
-        [rows] = await db.query(
-          `INSERT INTO cycle_tracker 
-           (user_id, period_start_date, cycle_length, period_duration, 
+    } else {
+      const [inserted] = await db.query(
+        `INSERT INTO cycle_tracker
+           (user_id, period_start_date, cycle_length, period_duration,
             period_end_date, next_period_date, ovulation_date)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [user_id, period_start_date, cycleLen, periodDur, periodEndDate, nextPeriodDate, ovulationDate]
-        );
-      }
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         RETURNING id`,
+        [user_id, period_start_date, cycleLen, periodDur, periodEndDate, nextPeriodDate, ovulationDate],
+      );
+      cycleId = inserted[0]?.id ?? null;
     }
 
     res.json({
       success: true,
       message: "Cycle tracked successfully!",
-      cycle_id: rows.insertId || null,
+      cycle_id: cycleId,
     });
   } catch (err) {
     console.error("Error saving cycle entry:", err);
@@ -335,7 +309,32 @@ router.get("/cycle", async (req, res) => {
        LIMIT 24`,
       [user_id]
     );
-    res.json({ success: true, cycles: rows });
+
+    // Return DATE fields as YYYY-MM-DD strings to avoid timezone-shift bugs in the browser.
+    const toDateStr = (v) => {
+      if (!v) return null;
+      if (v instanceof Date) {
+        // Neon/pg may deserialize DATE as a JS Date at local midnight; use local components
+        // to preserve the calendar date the user saved.
+        const y = v.getFullYear();
+        const m = String(v.getMonth() + 1).padStart(2, "0");
+        const d = String(v.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      const s = String(v);
+      // Handles "2026-11-26", "2026-11-26T00:00:00.000Z", etc.
+      return s.length >= 10 ? s.slice(0, 10) : s;
+    };
+
+    const cycles = rows.map((r) => ({
+      ...r,
+      period_start_date: toDateStr(r.period_start_date),
+      period_end_date: toDateStr(r.period_end_date),
+      next_period_date: toDateStr(r.next_period_date),
+      ovulation_date: toDateStr(r.ovulation_date),
+    }));
+
+    res.json({ success: true, cycles });
   } catch (err) {
     console.error("Error fetching cycle entries:", err);
     res.status(500).json({ success: false, error: "Failed to fetch cycle entries" });
