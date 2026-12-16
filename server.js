@@ -633,30 +633,66 @@ app.post("/api/ai-chat", async (req, res) => {
       });
     }
 
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+      console.error("GROQ_API_KEY is missing from .env");
+      return res.status(500).json({
+        success: false,
+        error: "AI is not configured yet. Please add GROQ_API_KEY to the server .env.",
+      });
+    }
+
     console.log("Groq AI Request:", message.substring(0, 80) + "...");
 
-    const groq = new Groq({
-      apiKey: process.env.GROQ_API_KEY,
-    });
+    const groq = new Groq({ apiKey });
 
-    const completion = await groq.chat.completions.create({
-      model: "openai/gpt-oss-120b", // Fast and good quality (free tier friendly)
-      // model: "llama-3.1-8b-instant",     // Even faster & cheaper if you want
-      messages: [
-        {
-          role: "system",
-          content: `You are a warm, friendly, and empowering AI assistant for HerCycle — a Kenyan platform that supports menstrual health and dignity for girls and women. 
+    // Prefer GROQ_MODEL from .env; otherwise try models that are commonly available on Groq.
+    const preferred = (process.env.GROQ_MODEL || "").trim();
+    const modelCandidates = [
+      preferred,
+      "openai/gpt-oss-20b",
+      "openai/gpt-oss-120b",
+    ].filter(Boolean).filter((m, i, arr) => arr.indexOf(m) === i);
+
+    const messages = [
+      {
+        role: "system",
+        content: `You are a warm, friendly, and empowering AI assistant for HerCycle — a Kenyan platform that supports menstrual health and dignity for girls and women. 
                     Speak in simple, positive, encouraging language. Use emojis sparingly 🌸. Be helpful and respectful.`,
-        },
-        { role: "user", content: message.trim() },
-      ],
-      temperature: 0.7,
-      max_tokens: 400,
-    });
+      },
+      { role: "user", content: message.trim() },
+    ];
+
+    let completion;
+    let usedModel = modelCandidates[0];
+    let lastError;
+    for (const model of modelCandidates) {
+      try {
+        usedModel = model;
+        completion = await groq.chat.completions.create({
+          model,
+          messages,
+          temperature: 0.7,
+          max_tokens: 500,
+        });
+        lastError = null;
+        break;
+      } catch (err) {
+        lastError = err;
+        // If the selected model is unavailable for this key, try the next fallback.
+        if (!(err && err.status === 404 && err.code === "model_not_found")) {
+          throw err;
+        }
+        console.warn(`Groq model unavailable (${model}), trying fallback...`);
+      }
+    }
+    if (!completion) throw lastError;
 
     const reply =
-      completion.choices[0]?.message?.content?.trim() ||
+      completion.choices?.[0]?.message?.content?.trim() ||
       "Sorry, I couldn't generate a response.";
+
+    console.log(`Groq AI Response sent successfully (model: ${usedModel})`);
 
     console.log("Groq AI Response sent successfully");
 
@@ -666,10 +702,21 @@ app.post("/api/ai-chat", async (req, res) => {
     });
   } catch (error) {
     console.error("=== GROQ ERROR ===");
+    console.error("Status:", error.status);
     console.error("Message:", error.message);
-    if (error.response) {
-      console.error("Status:", error.response.status);
-      console.error("Data:", error.response.data);
+
+    if (error.status === 401) {
+      return res.status(500).json({
+        success: false,
+        error: "AI API key is invalid. Please update GROQ_API_KEY in .env with a valid key from console.groq.com.",
+      });
+    }
+
+    if (error.status === 404 && error.code === "model_not_found") {
+      return res.status(500).json({
+        success: false,
+        error: `AI model "${process.env.GROQ_MODEL || "openai/gpt-oss-120b"}" is not available for this API key. Set GROQ_MODEL in .env to a model your Groq account can access.`,
+      });
     }
 
     res.status(500).json({
