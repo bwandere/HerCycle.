@@ -318,17 +318,22 @@ function renderSavedEntries() {
   const count = document.getElementById('savedEntriesCount');
   if (!list) return;
   const entries = loadSavedCycleEntries().slice().sort((a,b) => b.period_start_date.localeCompare(a.period_start_date));
-  if (count) count.textContent = entries.length ? `${entries.length} saved` : 'No entries yet';
+  const latest = entries[0]?.period_start_date || null;
+  if (count) {
+    count.textContent = entries.length
+      ? `${entries.length} saved • Latest ${formatDateLong(latest)}`
+      : 'No entries yet';
+  }
   if (!entries.length) {
     list.innerHTML = '<p class="empty-entries">No saved entries yet. Save your first cycle to build your monthly tracking history.</p>';
     return;
   }
-  const latest = entries[0]?.period_start_date;
-  list.innerHTML = entries.slice(0, 8).map(entry => {
+  list.innerHTML = entries.slice(0, 8).map((entry, index) => {
     const active = entry.period_start_date === latest ? ' active' : '';
+    const label = index === 0 ? 'Latest' : 'Saved';
     return `
-      <button type="button" class="saved-entry-item${active}" data-date="${entry.period_start_date}">
-        <span class="saved-entry-date">${formatDateLong(entry.period_start_date)}</span>
+      <button type="button" class="saved-entry-item${active}" data-date="${entry.period_start_date}" title="View this saved cycle">
+        <span class="saved-entry-date">${label}: ${formatDateLong(entry.period_start_date)}</span>
         <span class="saved-entry-meta">${entry.cycle_length} day cycle • ${entry.period_duration} day period</span>
       </button>`;
   }).join('');
@@ -341,6 +346,11 @@ function renderSavedEntries() {
         localStorage.setItem('hercycleLastCycle', JSON.stringify(entry));
         applyCycleEntry(entry, { jumpToDate: true });
         renderSavedEntries();
+        const msg = document.getElementById('cycleSaveMsg');
+        if (msg) {
+          msg.textContent = `Showing saved entry: ${formatDateLong(entry.period_start_date)}.`;
+          msg.className = 'cycle-save-msg success';
+        }
       }
     });
   });
@@ -357,29 +367,73 @@ async function fetchServerCycles() {
 }
 
 async function hydrateCycleTracker() {
+  const msg = document.getElementById('cycleSaveMsg');
   const serverCycles = await fetchServerCycles();
-  if (serverCycles && serverCycles.length) {
-    // merge server entries into local storage (server is source of truth when available)
-    const merged = [...loadSavedCycleEntries()];
+
+  // serverCycles === null means not logged in / request failed -> keep local data as-is.
+  // An array (even empty) means logged in -> server is the source of truth.
+  if (Array.isArray(serverCycles)) {
+    const byDate = new Map();
+
+    // Start with server entries (source of truth)
     serverCycles.forEach(c => {
-      const iso = String(c.period_start_date).slice(0,10);
+      const iso = String(c.period_start_date || "").slice(0, 10);
       if (!iso) return;
-      const entry = {
+      byDate.set(iso, {
         period_start_date: iso,
         cycle_length: parseInt(c.cycle_length, 10) || 28,
         period_duration: parseInt(c.period_duration, 10) || 5,
-      };
-      const idx = merged.findIndex(e => e.period_start_date === iso);
-      if (idx >= 0) merged[idx] = entry; else merged.push(entry);
+      });
     });
-    merged.sort((a,b)=>a.period_start_date.localeCompare(b.period_start_date));
+
+    // Sync any local-only entries (e.g. saved while logged out) up to the account.
+    // Keep local entries visible even if sync fails (retry on next load).
+    const localEntries = loadSavedCycleEntries();
+    for (const local of localEntries) {
+      const iso = String(local?.period_start_date || "").slice(0, 10);
+      if (!iso) continue;
+      const entry = {
+        period_start_date: iso,
+        cycle_length: parseInt(local.cycle_length, 10) || 28,
+        period_duration: parseInt(local.period_duration, 10) || 5,
+      };
+      if (byDate.has(iso)) continue;
+      byDate.set(iso, entry); // keep visible now
+      try {
+        await fetch("/auth/cycle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(entry),
+        });
+      } catch {
+        // Kept locally; will retry on next logged-in load.
+      }
+    }
+
+    const merged = Array.from(byDate.values()).sort((a, b) =>
+      a.period_start_date.localeCompare(b.period_start_date)
+    );
     localStorage.setItem(CYCLE_ENTRIES_KEY, JSON.stringify(merged));
-    localStorage.setItem('hercycleLastCycle', JSON.stringify(merged[merged.length - 1]));
+    if (merged.length) {
+      localStorage.setItem('hercycleLastCycle', JSON.stringify(merged[merged.length - 1]));
+      if (msg) {
+        msg.textContent = `Loaded ${merged.length} saved cycle ${merged.length === 1 ? 'entry' : 'entries'} from your account.`;
+        msg.className = 'cycle-save-msg success';
+      }
+    } else {
+      localStorage.removeItem('hercycleLastCycle');
+      if (msg) {
+        msg.textContent = 'No saved cycle entries yet. Save your last period date to start tracking.';
+        msg.className = 'cycle-save-msg';
+      }
+    }
   }
 
   const latest = getLatestCycleEntry();
-  if (latest) applyCycleEntry(latest, { jumpToDate: false });
-  else {
+  if (latest) {
+    applyCycleEntry(latest, { jumpToDate: true });
+  } else {
     // keep default today setup
     startInput.value = todayStr;
     userStartDate = parseDateInput(todayStr);
@@ -421,9 +475,9 @@ if (trackerForm) {
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
-        if (msg) { msg.textContent = 'Cycle entry saved. Your predictions and history are up to date.'; msg.className = 'cycle-save-msg success'; }
+        if (msg) { msg.textContent = `Saved ${formatDateLong(period_start_date)} to your account. It will be here when you log in again.`; msg.className = 'cycle-save-msg success'; }
       } else if (response.status === 401) {
-        if (msg) { msg.textContent = 'Saved on this device. Log in to sync it to your account.'; msg.className = 'cycle-save-msg warning'; }
+        if (msg) { msg.textContent = 'Saved on this device only (you are not logged in). Log in to save it to your account.'; msg.className = 'cycle-save-msg warning'; }
       } else {
         if (msg) { msg.textContent = (data.error || 'Saved on this device, but account sync failed.'); msg.className = 'cycle-save-msg warning'; }
       }
